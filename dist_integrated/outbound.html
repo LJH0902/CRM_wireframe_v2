@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>아웃바운드 현황 - CRM</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            /* Color Tokens for Outbound Types */
+            --color-scaleout: #4F46E5; /* Indigo */
+            --color-referral: #14B8A6; /* Teal */
+            --color-exhibition: #F97316; /* Orange */
+            
+            /* Status Colors */
+            --status-untouched: #9CA3AF;
+            --status-progress: #3B82F6;
+            --status-meeting: #9333EA;
+            --status-proposal: #22C55E;
+            --status-success: #EAB308;
+            --status-fail: #EF4444;
+            
+            /* Base Colors */
+            --color-warning: #F59E0B;
+            --color-danger: #EF4444;
+            --color-success: #10B981;
+            --color-bg: #F5F6FA;
+            --color-surface: #FFFFFF;
+            --color-border: #E5E7EB;
+            --color-text-primary: #1F2937;
+            --color-text-secondary: #6B7280;
+            
+            /* Spacing */
+            --spacing-xs: 4px;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+            
+            /* Typography */
+            --font-base: 16px;
+            --font-small: 14px;
+            --font-tiny: 12px;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-size: var(--font-base);
+            color: var(--color-text-primary);
+            background: var(--color-bg);
+            line-height: 1.5;
+        }
+        
+        .container {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: #2c3e50;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            flex-shrink: 0;
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            background: #1a252f;
+            border-bottom: 1px solid #34495e;
+        }
+        
+        .sidebar-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .sidebar-nav {
+            flex: 1;
+            padding: 10px 0;
+        }
+        
+        /* Navigation Groups */
+        .nav-group {
+            margin-bottom: 5px;
+        }
+        
+        .nav-group-header {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            user-select: none;
+        }
+        
+        .nav-group-header:hover {
+            background: #34495e;
+        }
+        
+        .nav-group-header .icon {
+            margin-right: 10px;
+            font-size: 16px;
+        }
+        
+        .nav-group-title {
+            flex: 1;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .nav-group-header .arrow {
+            font-size: 12px;
+            transition: transform 0.3s;
+        }
+        
+        .nav-group.expanded .arrow {
+            transform: rotate(90deg);
+        }
+        
+        .nav-submenu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            background: #253443;
+        }
+        
+        .nav-group.expanded .nav-submenu {
+            max-height: 500px;
+            transition: max-height 0.3s ease-in;
+        }
+        
+        .nav-subitem {
+            padding: 10px 20px 10px 50px;
+            display: block;
+            color: #bdc3c7;
+            text-decoration: none;
+            font-size: 13px;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+        
+        .nav-subitem:hover {
+            background: #1a252f;
+            color: #ecf0f1;
+            border-left-color: #3498db;
+        }
+        
+        .nav-subitem.active {
+            background: #1a252f;
+            color: #3498db;
+            border-left-color: #e74c3c;
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        /* Header */
+        .header {
+            background: var(--color-surface);
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+        
+        /* Filter Bar */
+        .filter-bar {
+            background: var(--color-surface);
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            gap: var(--spacing-md);
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-wrap: wrap;
+        }
+        
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+        
+        .filter-label {
+            font-size: var(--font-small);
+            color: var(--color-text-secondary);
+            white-space: nowrap;
+        }
+        
+        /* Toggle Buttons */
+        .toggle-group {
+            display: inline-flex;
+            background: #F3F4F6;
+            border-radius: 20px;
+            padding: 2px;
+        }
+        
+        .toggle-btn {
+            padding: 6px 16px;
+            border: none;
+            background: transparent;
+            border-radius: 18px;
+            font-size: var(--font-small);
+            cursor: pointer;
+            transition: all 0.2s;
+            min-height: 32px;
+        }
+        
+        .toggle-btn.active {
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .toggle-btn.scaleout.active {
+            color: var(--color-scaleout);
+        }
+        
+        .toggle-btn.referral.active {
+            color: var(--color-referral);
+        }
+        
+        .toggle-btn.exhibition.active {
+            color: var(--color-exhibition);
+        }
+        
+        /* KPI Strip */
+        .kpi-strip {
+            padding: var(--spacing-lg);
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: var(--spacing-md);
+        }
+        
+        .kpi-card {
+            background: var(--color-surface);
+            padding: var(--spacing-md);
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        
+        .kpi-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--color-text-primary);
+            line-height: 1.2;
+        }
+        
+        .kpi-label {
+            font-size: var(--font-tiny);
+            color: var(--color-text-secondary);
+            margin-top: 4px;
+        }
+        
+        .kpi-change {
+            position: absolute;
+            top: var(--spacing-md);
+            right: var(--spacing-md);
+            font-size: var(--font-tiny);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+        
+        .kpi-change.positive {
+            background: #D1FAE5;
+            color: var(--color-success);
+        }
+        
+        .kpi-change.negative {
+            background: #FEE2E2;
+            color: var(--color-danger);
+        }
+        
+        .kpi-subtitle {
+            font-size: var(--font-small);
+            color: var(--color-text-secondary);
+            margin-top: 4px;
+        }
+        
+        /* Insights Row */
+        .insights-row {
+            padding: 0 var(--spacing-lg) var(--spacing-lg);
+            display: grid;
+            grid-template-columns: 1fr 1fr 300px;
+            gap: var(--spacing-md);
+        }
+        
+        .insight-card {
+            background: var(--color-surface);
+            padding: var(--spacing-md);
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .insight-title {
+            font-size: var(--font-small);
+            font-weight: 600;
+            color: var(--color-text-primary);
+            margin-bottom: var(--spacing-md);
+        }
+        
+        /* Chart Placeholder */
+        .chart-placeholder {
+            height: 120px;
+            background: #F9FAFB;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-text-secondary);
+            font-size: var(--font-small);
+        }
+        
+        /* Mini Funnel */
+        .mini-funnel {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            padding: var(--spacing-sm) 0;
+        }
+        
+        .funnel-stage {
+            flex: 1;
+            text-align: center;
+            z-index: 2;
+            position: relative;
+        }
+        
+        .funnel-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--color-text-primary);
+        }
+        
+        .funnel-label {
+            font-size: var(--font-tiny);
+            color: var(--color-text-secondary);
+            margin-top: 2px;
+        }
+        
+        .funnel-rate {
+            font-size: 10px;
+            color: var(--color-success);
+        }
+        
+        .funnel-arrow {
+            position: absolute;
+            top: 24px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(to right, #E0E7FF, #C7D2FE, #A5B4FC);
+            z-index: 1;
+        }
+        
+        /* Aging Alerts */
+        .aging-alerts {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+        
+        .aging-alert {
+            padding: var(--spacing-sm);
+            background: #FEF3C7;
+            border-left: 3px solid var(--color-warning);
+            border-radius: 4px;
+            font-size: var(--font-small);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .aging-alert.danger {
+            background: #FEE2E2;
+            border-left-color: var(--color-danger);
+        }
+        
+        .aging-count {
+            font-weight: 600;
+            color: var(--color-warning);
+        }
+        
+        .aging-alert.danger .aging-count {
+            color: var(--color-danger);
+        }
+        
+        /* Work Area */
+        .work-area {
+            flex: 1;
+            display: flex;
+            gap: var(--spacing-md);
+            padding: 0 var(--spacing-lg) var(--spacing-lg);
+            overflow: hidden;
+        }
+        
+        .work-panel {
+            background: var(--color-surface);
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .work-panel.queue {
+            flex: 2;
+        }
+        
+        .work-panel.agenda {
+            flex: 1;
+            min-width: 400px;
+        }
+        
+        .panel-header {
+            padding: var(--spacing-md);
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .panel-title {
+            font-size: var(--font-base);
+            font-weight: 600;
+        }
+        
+        .panel-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+        
+        /* Table */
+        .table-container {
+            flex: 1;
+            overflow: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: var(--font-small);
+        }
+        
+        thead {
+            background: #FAFAFA;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        th {
+            padding: var(--spacing-sm) var(--spacing-md);
+            text-align: left;
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            border-bottom: 2px solid var(--color-border);
+            white-space: nowrap;
+        }
+        
+        td {
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-bottom: 1px solid #F5F5F5;
+        }
+        
+        tbody tr:hover {
+            background: #FAFAFA;
+            cursor: pointer;
+        }
+        
+        /* Type Badges */
+        .type-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: var(--font-tiny);
+            font-weight: 500;
+        }
+        
+        .type-badge.scaleout {
+            background: #E0E7FF;
+            color: var(--color-scaleout);
+        }
+        
+        .type-badge.referral {
+            background: #CCFBF1;
+            color: var(--color-referral);
+        }
+        
+        .type-badge.exhibition {
+            background: #FED7AA;
+            color: var(--color-exhibition);
+        }
+        
+        /* Status Badge */
+        .status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: var(--font-tiny);
+            font-weight: 500;
+        }
+        
+        .status-badge.untouched {
+            background: #F3F4F6;
+            color: var(--status-untouched);
+        }
+        
+        .status-badge.progress {
+            background: #DBEAFE;
+            color: var(--status-progress);
+        }
+        
+        .status-badge.meeting {
+            background: #EDE9FE;
+            color: var(--status-meeting);
+        }
+        
+        .status-badge.proposal {
+            background: #DCFCE7;
+            color: var(--status-proposal);
+        }
+        
+        .status-badge.success {
+            background: #FEF3C7;
+            color: var(--status-success);
+        }
+        
+        .status-badge.fail {
+            background: #FEE2E2;
+            color: var(--status-fail);
+        }
+        
+        /* Sequence Badge */
+        .sequence-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: var(--font-tiny);
+            font-weight: 600;
+        }
+        
+        .sequence-badge.danger {
+            background: var(--color-danger);
+            color: white;
+        }
+        
+        .sequence-badge.warning {
+            background: var(--color-warning);
+            color: white;
+        }
+        
+        .sequence-badge.safe {
+            color: var(--color-text-secondary);
+        }
+        
+        /* Priority Score */
+        .priority-score {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: var(--font-tiny);
+        }
+        
+        .priority-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        
+        .priority-indicator.high {
+            background: var(--color-danger);
+        }
+        
+        .priority-indicator.medium {
+            background: var(--color-warning);
+        }
+        
+        .priority-indicator.low {
+            background: #9CA3AF;
+        }
+        
+        /* Agenda List */
+        .agenda-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--spacing-md);
+        }
+        
+        .agenda-date-group {
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        .agenda-date {
+            font-size: var(--font-tiny);
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .agenda-item {
+            padding: var(--spacing-md);
+            background: #FAFAFA;
+            border-radius: 8px;
+            margin-bottom: var(--spacing-sm);
+            border-left: 3px solid var(--color-scaleout);
+            transition: all 0.2s;
+        }
+        
+        .agenda-item:hover {
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transform: translateX(2px);
+        }
+        
+        .agenda-item.referral {
+            border-left-color: var(--color-referral);
+        }
+        
+        .agenda-item.exhibition {
+            border-left-color: var(--color-exhibition);
+        }
+        
+        .agenda-time {
+            font-size: var(--font-small);
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+        
+        .agenda-company {
+            font-size: var(--font-small);
+            font-weight: 600;
+            color: var(--color-text-primary);
+            margin-top: 4px;
+        }
+        
+        .agenda-type {
+            display: inline-block;
+            padding: 2px 6px;
+            background: white;
+            border-radius: 4px;
+            font-size: var(--font-tiny);
+            margin-left: var(--spacing-sm);
+        }
+        
+        .agenda-memo {
+            font-size: var(--font-tiny);
+            color: var(--color-text-secondary);
+            margin-top: 4px;
+        }
+        
+        /* Buttons */
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            font-size: var(--font-small);
+            cursor: pointer;
+            transition: all 0.2s;
+            min-height: 36px;
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+        
+        .btn-primary {
+            background: #3B82F6;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2563EB;
+        }
+        
+        .btn-secondary {
+            background: white;
+            border: 1px solid var(--color-border);
+            color: var(--color-text-primary);
+        }
+        
+        .btn-secondary:hover {
+            background: #F9FAFB;
+        }
+        
+        .btn-icon {
+            padding: 8px;
+            min-width: 36px;
+            min-height: 36px;
+        }
+        
+        /* Select */
+        select {
+            padding: 6px 12px;
+            border: 1px solid var(--color-border);
+            border-radius: 4px;
+            font-size: var(--font-small);
+            background: white;
+            cursor: pointer;
+            min-height: 32px;
+        }
+        
+        /* Input */
+        input[type="text"],
+        input[type="search"],
+        input[type="date"] {
+            padding: 6px 12px;
+            border: 1px solid var(--color-border);
+            border-radius: 4px;
+            font-size: var(--font-small);
+            min-height: 32px;
+        }
+        
+        input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+        
+        /* Detail Slide */
+        .detail-slide {
+            position: fixed;
+            right: -480px;
+            top: 0;
+            width: 480px;
+            height: 100vh;
+            background: white;
+            box-shadow: -2px 0 8px rgba(0,0,0,0.1);
+            transition: right 0.3s;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .detail-slide.active {
+            right: 0;
+        }
+        
+        .detail-header {
+            padding: var(--spacing-lg);
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .detail-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--spacing-lg);
+        }
+        
+        .detail-section {
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .detail-section-title {
+            font-size: var(--font-small);
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            margin-bottom: var(--spacing-md);
+        }
+        
+        /* Highlight Box */
+        .highlight-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-md);
+        }
+        
+        .highlight-item {
+            padding: var(--spacing-sm);
+            background: #FAFAFA;
+            border-radius: 4px;
+        }
+        
+        .highlight-label {
+            font-size: var(--font-tiny);
+            color: var(--color-text-secondary);
+        }
+        
+        .highlight-value {
+            font-size: var(--font-small);
+            font-weight: 600;
+            color: var(--color-text-primary);
+            margin-top: 2px;
+        }
+        
+        /* Path Steps */
+        .path-steps {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+        
+        .path-step {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            padding: var(--spacing-sm);
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+        
+        .path-step:hover {
+            background: #FAFAFA;
+        }
+        
+        .path-step-indicator {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid var(--color-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--font-tiny);
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        
+        .path-step.completed .path-step-indicator {
+            background: var(--color-success);
+            border-color: var(--color-success);
+            color: white;
+        }
+        
+        .path-step.current .path-step-indicator {
+            background: var(--color-scaleout);
+            border-color: var(--color-scaleout);
+            color: white;
+        }
+        
+        .path-step-content {
+            flex: 1;
+        }
+        
+        .path-step-title {
+            font-size: var(--font-small);
+            font-weight: 500;
+        }
+        
+        .path-step-date {
+            font-size: var(--font-tiny);
+            color: var(--color-text-secondary);
+        }
+        
+        /* Activity Timeline */
+        .activity-timeline {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+        
+        .activity-item {
+            display: flex;
+            gap: var(--spacing-md);
+        }
+        
+        .activity-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--font-small);
+            flex-shrink: 0;
+        }
+        
+        .activity-icon.call {
+            background: #DCFCE7;
+            color: var(--color-success);
+        }
+        
+        .activity-icon.email {
+            background: #DBEAFE;
+            color: var(--status-progress);
+        }
+        
+        .activity-icon.meeting {
+            background: #FEF3C7;
+            color: var(--color-warning);
+        }
+        
+        .activity-icon.note {
+            background: #F3F4F6;
+            color: var(--color-text-secondary);
+        }
+        
+        .activity-content {
+            flex: 1;
+        }
+        
+        .activity-title {
+            font-size: var(--font-small);
+            font-weight: 500;
+        }
+        
+        .activity-time {
+            font-size: var(--font-tiny);
+            color: var(--color-text-secondary);
+        }
+        
+        .activity-detail {
+            font-size: var(--font-small);
+            color: var(--color-text-secondary);
+            margin-top: 4px;
+        }
+        
+        /* Next Step Input */
+        .next-step-box {
+            position: sticky;
+            top: 0;
+            background: #F0F9FF;
+            padding: var(--spacing-md);
+            border-radius: 8px;
+            border: 1px solid #BAE6FD;
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .next-step-label {
+            font-size: var(--font-small);
+            font-weight: 600;
+            color: var(--color-text-primary);
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .next-step-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #CBD5E1;
+            border-radius: 4px;
+            font-size: var(--font-small);
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .next-step-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+        
+        /* Responsive */
+        @media (max-width: 1440px) {
+            .insights-row {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .aging-alerts {
+                flex-direction: row;
+            }
+        }
+        
+        @media (max-width: 1200px) {
+            .kpi-strip {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .work-area {
+                flex-direction: column;
+            }
+            
+            .work-panel.agenda {
+                min-width: auto;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+            
+            .filter-bar {
+                padding: var(--spacing-sm);
+            }
+            
+            .kpi-strip {
+                grid-template-columns: repeat(2, 1fr);
+                padding: var(--spacing-md);
+            }
+            
+            .insights-row {
+                grid-template-columns: 1fr;
+                padding: var(--spacing-md);
+            }
+            
+            .work-area {
+                padding: var(--spacing-md);
+            }
+            
+            .detail-slide {
+                width: 100%;
+                right: -100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>eformsign CRM</h2>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <!-- 1. 고객관리 -->
+                <div class="nav-group">
+                    <div class="nav-group-header" onclick="toggleNavGroup(this)">
+                        <span class="icon">👥</span>
+                        <span class="nav-group-title">고객관리</span>
+                        <span class="arrow">▶</span>
+                    </div>
+                    <div class="nav-submenu">
+                        <a href="company.html" class="nav-subitem">회사관리</a>
+                        <a href="company-group.html" class="nav-subitem">회사그룹관리</a>
+                    </div>
+                </div>
+                
+                <!-- 2. 영업관리 -->
+                <div class="nav-group expanded">
+                    <div class="nav-group-header" onclick="toggleNavGroup(this)">
+                        <span class="icon">💼</span>
+                        <span class="nav-group-title">영업관리</span>
+                        <span class="arrow">▶</span>
+                    </div>
+                    <div class="nav-submenu">
+                        <a href="inbound.html" class="nav-subitem">인바운드</a>
+                        <a href="outbound.html" class="nav-subitem active">아웃바운드</a>
+                        <a href="sales-status.html" class="nav-subitem">영업현황</a>
+                    </div>
+                </div>
+                
+                <!-- 3. 사업관리 -->
+                <div class="nav-group">
+                    <div class="nav-group-header" onclick="toggleNavGroup(this)">
+                        <span class="icon">📊</span>
+                        <span class="nav-group-title">사업관리</span>
+                        <span class="arrow">▶</span>
+                    </div>
+                    <div class="nav-submenu">
+                        <a href="overview.html" class="nav-subitem">종합현황관리</a>
+                        <a href="pricing.html" class="nav-subitem">요금제관리</a>
+                        <a href="performance.html" class="nav-subitem">실적관리</a>
+                        <a href="campaign.html" class="nav-subitem">캠페인 관리</a>
+                        <a href="channel.html" class="nav-subitem">채널 관리</a>
+                    </div>
+                </div>
+                
+                <!-- 4. 기술지원관리 -->
+                <div class="nav-group">
+                    <div class="nav-group-header" onclick="toggleNavGroup(this)">
+                        <span class="icon">🛠️</span>
+                        <span class="nav-group-title">기술지원관리</span>
+                        <span class="arrow">▶</span>
+                    </div>
+                    <div class="nav-submenu">
+                        <a href="voc.html" class="nav-subitem">VoC 관리</a>
+                    </div>
+                </div>
+                
+                <!-- 통계 및 분석 -->
+                <div class="nav-group">
+                    <div class="nav-group-header" onclick="toggleNavGroup(this)">
+                        <span class="icon">📈</span>
+                        <span class="nav-group-title">통계 및 분석</span>
+                        <span class="arrow">▶</span>
+                    </div>
+                    <div class="nav-submenu">
+                        <a href="index.html" class="nav-subitem">매출 현황</a>
+                    </div>
+                </div>
+                
+                <!-- 6. 마이페이지 -->
+                <div class="nav-group">
+                    <div class="nav-group-header" onclick="toggleNavGroup(this)">
+                        <span class="icon">👤</span>
+                        <span class="nav-group-title">마이페이지</span>
+                        <span class="arrow">▶</span>
+                    </div>
+                    <div class="nav-submenu">
+                        <a href="mypage.html" class="nav-subitem">마이페이지</a>
+                    </div>
+                </div>
+            </nav>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <h1>아웃바운드 현황</h1>
+                <div class="header-actions">
+                    <button class="btn btn-secondary">
+                        <span>📊</span> CSV 내보내기
+                    </button>
+                    <select class="btn-secondary">
+                        <option>저장된 뷰</option>
+                        <option>내 아웃바운드</option>
+                        <option>팀 전체</option>
+                        <option>Scale out 진행중</option>
+                        <option>이번달 신규</option>
+                    </select>
+                </div>
+            </header>
+            
+            <!-- Filter Bar (Sticky) -->
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <span class="filter-label">기간:</span>
+                    <div class="toggle-group">
+                        <button class="toggle-btn active">이번달</button>
+                        <button class="toggle-btn">이번주</button>
+                        <button class="toggle-btn">사용자 지정</button>
+                    </div>
+                </div>
+                
+                <div class="filter-group">
+                    <span class="filter-label">유형:</span>
+                    <div class="toggle-group">
+                        <button class="toggle-btn scaleout active">Scale out</button>
+                        <button class="toggle-btn referral active">소개</button>
+                        <button class="toggle-btn exhibition active">전시회</button>
+                    </div>
+                </div>
+                
+                <div class="filter-group">
+                    <span class="filter-label">채널:</span>
+                    <select>
+                        <option>전체</option>
+                        <option>콜</option>
+                        <option>이메일</option>
+                        <option>미팅</option>
+                        <option>기타</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <span class="filter-label">담당자:</span>
+                    <select>
+                        <option>나</option>
+                        <option>팀원별</option>
+                        <option>전체</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <span class="filter-label">상태:</span>
+                    <select>
+                        <option>전체</option>
+                        <option>미접촉</option>
+                        <option>진행중</option>
+                        <option>미팅예약</option>
+                        <option>제안발송</option>
+                        <option>성공/실패</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <span class="filter-label">성공기준:</span>
+                    <select>
+                        <option>Qualified</option>
+                        <option>기회생성</option>
+                        <option>유료전환</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group" style="margin-left: auto;">
+                    <input type="search" placeholder="회사/담당자/메모 검색" style="width: 200px;">
+                </div>
+            </div>
+            
+            <!-- KPI Strip -->
+            <div class="kpi-strip">
+                <div class="kpi-card">
+                    <div class="kpi-change positive">▲ 15%</div>
+                    <div class="kpi-value">234</div>
+                    <div class="kpi-label">아웃바운드 시도 수</div>
+                    <div class="kpi-subtitle">이번달 / 전월 203</div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="kpi-change positive">▲ 8%</div>
+                    <div class="kpi-value">87 / 37.2%</div>
+                    <div class="kpi-label">유의미한 터치 & 터치율</div>
+                    <div class="kpi-subtitle">연결/회신/의사결정자</div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="kpi-change positive">▲ 12%</div>
+                    <div class="kpi-value">18 / 7.7%</div>
+                    <div class="kpi-label">성공 건수 & 전환율</div>
+                    <div class="kpi-subtitle">Qualified 기준</div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="kpi-change negative">▼ 5%</div>
+                    <div class="kpi-value">42.3% / 28</div>
+                    <div class="kpi-label">응답률 & 미팅 예약</div>
+                    <div class="kpi-subtitle">회신/연결 기준</div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="kpi-change positive">▲ 3%</div>
+                    <div class="kpi-value">78.5%</div>
+                    <div class="kpi-label">시퀀스 준수율</div>
+                    <div class="kpi-subtitle">계획 대비 실행</div>
+                </div>
+            </div>
+            
+            <!-- Insights Row -->
+            <div class="insights-row">
+                <div class="insight-card">
+                    <div class="insight-title">유형별 성과</div>
+                    <div class="chart-placeholder">
+                        [막대차트: Scale out/소개/전시회별 시도/유의미/성공]
+                    </div>
+                </div>
+                
+                <div class="insight-card">
+                    <div class="insight-title">아웃바운드 퍼널</div>
+                    <div class="mini-funnel">
+                        <div class="funnel-arrow"></div>
+                        <div class="funnel-stage">
+                            <div class="funnel-value">234</div>
+                            <div class="funnel-label">시도</div>
+                            <div class="funnel-rate">100%</div>
+                        </div>
+                        <div class="funnel-stage">
+                            <div class="funnel-value">87</div>
+                            <div class="funnel-label">연결/유의미</div>
+                            <div class="funnel-rate">37.2%</div>
+                        </div>
+                        <div class="funnel-stage">
+                            <div class="funnel-value">28</div>
+                            <div class="funnel-label">미팅</div>
+                            <div class="funnel-rate">12.0%</div>
+                        </div>
+                        <div class="funnel-stage">
+                            <div class="funnel-value">22</div>
+                            <div class="funnel-label">제안</div>
+                            <div class="funnel-rate">9.4%</div>
+                        </div>
+                        <div class="funnel-stage">
+                            <div class="funnel-value">18</div>
+                            <div class="funnel-label">성공</div>
+                            <div class="funnel-rate">7.7%</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="insight-card">
+                    <div class="insight-title">에이징 & 시퀀스 알림</div>
+                    <div class="aging-alerts">
+                        <div class="aging-alert">
+                            <span>3일 미연결</span>
+                            <span class="aging-count">12건</span>
+                        </div>
+                        <div class="aging-alert">
+                            <span>7일 미팅 미예약</span>
+                            <span class="aging-count">8건</span>
+                        </div>
+                        <div class="aging-alert danger">
+                            <span>14일 정체</span>
+                            <span class="aging-count">5건</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Work Area -->
+            <div class="work-area">
+                <!-- Outbound Queue -->
+                <div class="work-panel queue">
+                    <div class="panel-header">
+                        <div class="panel-title">Outbound Queue</div>
+                        <div class="panel-actions">
+                            <button class="btn btn-icon btn-secondary" title="칸반 보기">📋</button>
+                            <button class="btn btn-icon btn-secondary" title="새로고침">🔄</button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th width="30"><input type="checkbox"></th>
+                                    <th>생성일</th>
+                                    <th>유형</th>
+                                    <th>회사/담당자</th>
+                                    <th>소스</th>
+                                    <th>단계</th>
+                                    <th>시도 수</th>
+                                    <th>유의미 터치</th>
+                                    <th>마지막 터치</th>
+                                    <th>다음 일정</th>
+                                    <th>담당자</th>
+                                    <th>Aging</th>
+                                    <th>시퀀스</th>
+                                    <th>우선순위</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr onclick="openDetail(1)">
+                                    <td><input type="checkbox" onclick="event.stopPropagation()"></td>
+                                    <td>09-21</td>
+                                    <td><span class="type-badge scaleout">scale out</span></td>
+                                    <td>
+                                        <strong>한빛전자</strong><br>
+                                        <small>이수정 부장</small>
+                                    </td>
+                                    <td>본사 IT부서</td>
+                                    <td><span class="status-badge progress">진행중</span></td>
+                                    <td>2</td>
+                                    <td>1</td>
+                                    <td>09-23 10:20</td>
+                                    <td>
+                                        <strong>09/26 14:00</strong><br>
+                                        <small>확장미팅</small>
+                                    </td>
+                                    <td>이재혁</td>
+                                    <td>3일</td>
+                                    <td><span class="sequence-badge warning">Step 2/5 · D-2</span></td>
+                                    <td>
+                                        <div class="priority-score">
+                                            <span class="priority-indicator high"></span>
+                                            <span>High (86)</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr onclick="openDetail(2)">
+                                    <td><input type="checkbox" onclick="event.stopPropagation()"></td>
+                                    <td>09-18</td>
+                                    <td><span class="type-badge referral">소개건</span></td>
+                                    <td>
+                                        <strong>에이펙스소프트</strong><br>
+                                        <small>김대현 이사</small>
+                                    </td>
+                                    <td>포스테크/박민아</td>
+                                    <td><span class="status-badge meeting">미팅예약</span></td>
+                                    <td>1</td>
+                                    <td>1</td>
+                                    <td>09-23 16:10</td>
+                                    <td>
+                                        <strong>09/25 10:00</strong><br>
+                                        <small>요구사항 확인</small>
+                                    </td>
+                                    <td>이재혁</td>
+                                    <td>6일</td>
+                                    <td><span class="sequence-badge danger">Step 3/5 · D-1</span></td>
+                                    <td>
+                                        <div class="priority-score">
+                                            <span class="priority-indicator high"></span>
+                                            <span>High (78)</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr onclick="openDetail(3)">
+                                    <td><input type="checkbox" onclick="event.stopPropagation()"></td>
+                                    <td>09-20</td>
+                                    <td><span class="type-badge exhibition">전시회</span></td>
+                                    <td>
+                                        <strong>그린로지텍</strong><br>
+                                        <small>오하나 매니저</small>
+                                    </td>
+                                    <td>WIS 2025 부스</td>
+                                    <td><span class="status-badge progress">진행중</span></td>
+                                    <td>3</td>
+                                    <td>1</td>
+                                    <td>09-23 09:00</td>
+                                    <td>
+                                        <strong>09/27 11:00</strong><br>
+                                        <small>데모</small>
+                                    </td>
+                                    <td>이재혁</td>
+                                    <td>4일</td>
+                                    <td><span class="sequence-badge safe">Step 2/4 · D-3</span></td>
+                                    <td>
+                                        <div class="priority-score">
+                                            <span class="priority-indicator medium"></span>
+                                            <span>Med (62)</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Agenda -->
+                <div class="work-panel agenda">
+                    <div class="panel-header">
+                        <div class="panel-title">Agenda (이번주 일정)</div>
+                        <div class="panel-actions">
+                            <button class="btn btn-primary">+ 일정</button>
+                        </div>
+                    </div>
+                    
+                    <div class="agenda-list">
+                        <div class="agenda-date-group">
+                            <div class="agenda-date">내일 - 09/25</div>
+                            
+                            <div class="agenda-item referral">
+                                <div class="agenda-time">
+                                    10:00
+                                    <span class="agenda-type">요구사항 확인</span>
+                                </div>
+                                <div class="agenda-company">에이펙스소프트</div>
+                                <div class="agenda-memo">📹 Zoom | 스코프 합의</div>
+                            </div>
+                        </div>
+                        
+                        <div class="agenda-date-group">
+                            <div class="agenda-date">09/26</div>
+                            
+                            <div class="agenda-item">
+                                <div class="agenda-time">
+                                    14:00
+                                    <span class="agenda-type">확장미팅</span>
+                                </div>
+                                <div class="agenda-company">한빛전자 (Scale out)</div>
+                                <div class="agenda-memo">타부서 PoC 논의</div>
+                            </div>
+                        </div>
+                        
+                        <div class="agenda-date-group">
+                            <div class="agenda-date">09/27</div>
+                            
+                            <div class="agenda-item exhibition">
+                                <div class="agenda-time">
+                                    11:00
+                                    <span class="agenda-type">데모</span>
+                                </div>
+                                <div class="agenda-company">그린로지텍</div>
+                                <div class="agenda-memo">핵심 시나리오 시연</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Detail Slide -->
+        <div class="detail-slide" id="detailSlide">
+            <div class="detail-header">
+                <h2>한빛전자</h2>
+                <button class="btn btn-icon btn-secondary" onclick="closeDetail()">✕</button>
+            </div>
+            
+            <div class="detail-body">
+                <!-- Next Step (Sticky) -->
+                <div class="next-step-box">
+                    <div class="next-step-label">Next Step</div>
+                    <input type="text" class="next-step-input" placeholder="다음 액션을 입력하세요" value="타부서 담당자 미팅 후 PoC 범위 확정">
+                    <div class="next-step-actions">
+                        <button class="btn btn-primary btn-sm">저장</button>
+                        <button class="btn btn-secondary btn-sm">작업 생성</button>
+                    </div>
+                </div>
+                
+                <!-- Highlights -->
+                <div class="detail-section">
+                    <div class="detail-section-title">Highlights</div>
+                    <div class="highlight-box">
+                        <div class="highlight-item">
+                            <div class="highlight-label">회사</div>
+                            <div class="highlight-value">한빛전자</div>
+                        </div>
+                        <div class="highlight-item">
+                            <div class="highlight-label">담당자</div>
+                            <div class="highlight-value">이수정 부장</div>
+                        </div>
+                        <div class="highlight-item">
+                            <div class="highlight-label">유형</div>
+                            <div class="highlight-value">
+                                <span class="type-badge scaleout">scale out</span>
+                            </div>
+                        </div>
+                        <div class="highlight-item">
+                            <div class="highlight-label">현재 단계</div>
+                            <div class="highlight-value">진행중</div>
+                        </div>
+                        <div class="highlight-item">
+                            <div class="highlight-label">예상규모</div>
+                            <div class="highlight-value">₩120M/년</div>
+                        </div>
+                        <div class="highlight-item">
+                            <div class="highlight-label">Close 예정일</div>
+                            <div class="highlight-value">2025-10-31</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Path / Sequence -->
+                <div class="detail-section">
+                    <div class="detail-section-title">Path / Sequence (Scale out)</div>
+                    <div class="path-steps">
+                        <div class="path-step completed">
+                            <div class="path-step-indicator">✓</div>
+                            <div class="path-step-content">
+                                <div class="path-step-title">기존 부서 추천 확보</div>
+                                <div class="path-step-date">D+0 (09/21)</div>
+                            </div>
+                        </div>
+                        <div class="path-step current">
+                            <div class="path-step-indicator">2</div>
+                            <div class="path-step-content">
+                                <div class="path-step-title">타부서 니즈 인터뷰</div>
+                                <div class="path-step-date">D+3 (09/24)</div>
+                            </div>
+                        </div>
+                        <div class="path-step">
+                            <div class="path-step-indicator">3</div>
+                            <div class="path-step-content">
+                                <div class="path-step-title">파일럿 제안</div>
+                                <div class="path-step-date">D+7 (09/28)</div>
+                            </div>
+                        </div>
+                        <div class="path-step">
+                            <div class="path-step-indicator">4</div>
+                            <div class="path-step-content">
+                                <div class="path-step-title">PoC 진행</div>
+                                <div class="path-step-date">D+14</div>
+                            </div>
+                        </div>
+                        <div class="path-step">
+                            <div class="path-step-indicator">5</div>
+                            <div class="path-step-content">
+                                <div class="path-step-title">계약 협상</div>
+                                <div class="path-step-date">D+30</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Related -->
+                <div class="detail-section">
+                    <div class="detail-section-title">Related</div>
+                    <div class="highlight-box">
+                        <div class="highlight-item">
+                            <div class="highlight-label">기존 계약</div>
+                            <div class="highlight-value">IT부서 - Business 50 users</div>
+                        </div>
+                        <div class="highlight-item">
+                            <div class="highlight-label">소개 부서</div>
+                            <div class="highlight-value">본사 IT부서</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Activity Timeline -->
+                <div class="detail-section">
+                    <div class="detail-section-title">Activity Timeline</div>
+                    <div class="activity-timeline">
+                        <div class="activity-item">
+                            <div class="activity-icon note">📝</div>
+                            <div class="activity-content">
+                                <div class="activity-title">노트 추가</div>
+                                <div class="activity-time">오늘 10:20</div>
+                                <div class="activity-detail">IT부서에서 타부서 확산 추천. 구매팀, 인사팀 관심 표명</div>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-icon call">📞</div>
+                            <div class="activity-content">
+                                <div class="activity-title">전화 통화</div>
+                                <div class="activity-time">어제 14:30</div>
+                                <div class="activity-detail">이수정 부장과 통화. 확장 미팅 일정 확정</div>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-icon email">✉</div>
+                            <div class="activity-content">
+                                <div class="activity-title">이메일 발송</div>
+                                <div class="activity-time">09/21 09:00</div>
+                                <div class="activity-detail">Scale out 제안서 및 성공사례 발송</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Toggle navigation groups
+        function toggleNavGroup(header) {
+            const group = header.parentElement;
+            const isExpanded = group.classList.contains('expanded');
+            
+            // Close all groups
+            document.querySelectorAll('.nav-group').forEach(g => {
+                g.classList.remove('expanded');
+            });
+            
+            // Open clicked group if it was closed
+            if (!isExpanded) {
+                group.classList.add('expanded');
+            }
+        }
+        
+        // Open detail slide
+        function openDetail(id) {
+            document.getElementById('detailSlide').classList.add('active');
+        }
+        
+        // Close detail slide
+        function closeDetail() {
+            document.getElementById('detailSlide').classList.remove('active');
+        }
+        
+        // Toggle button groups
+        document.querySelectorAll('.toggle-group').forEach(group => {
+            const buttons = group.querySelectorAll('.toggle-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // For multi-select (type filters)
+                    if (this.parentElement.querySelector('.scaleout')) {
+                        this.classList.toggle('active');
+                    } else {
+                        // For single-select (period)
+                        buttons.forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                    }
+                });
+            });
+        });
+        
+        // Checkbox select all
+        document.querySelector('thead input[type="checkbox"]').addEventListener('change', function() {
+            const checkboxes = document.querySelectorAll('tbody input[type="checkbox"]');
+            checkboxes.forEach(cb => cb.checked = this.checked);
+        });
+        
+        // Initialize - 영업관리 메뉴 자동 열기
+        document.addEventListener('DOMContentLoaded', function() {
+            // 영업관리 메뉴가 이미 expanded 클래스를 가지고 있음
+        });
+    </script>
+</body>
+</html>

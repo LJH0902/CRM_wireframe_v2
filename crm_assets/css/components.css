@@ -1,0 +1,10 @@
+.button{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-surface);color:var(--text-primary);cursor:pointer;}
+.button.primary{background:var(--primary);color:#fff;border-color:var(--primary-600);}
+.badge{display:inline-flex;align-items:center;height:22px;padding:0 8px;font-size:12px;border-radius:999px;background:var(--primary-50);color:var(--primary-600);}
+.table{width:100%;border-collapse:collapse;border-spacing:0;background:var(--bg-surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.table th,.table td{padding:12px;border-bottom:1px solid var(--border);text-align:left;}
+.table thead th{background:#F9FAFB;font-weight:600;}
+.table tbody tr:hover{background:#FAFAFA;}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;z-index:50;}
+.modal-backdrop.open{display:flex;}
+.modal{width:min(720px,92vw);background:var(--bg-surface);border:1px solid var(--border);border-radius:14px;padding:16px;}

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>캠페인 관리 - CRM</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', sans-serif;
+            background: #f5f5f7;
+            color: #333;
+        }
+        
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+        
+        /* Enhanced Sidebar */
+        .sidebar {
+            width: 260px;
+            background: #2c3e50;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            background: #1a252f;
+            border-bottom: 1px solid #34495e;
+        }
+        
+        .sidebar-nav {
+            flex: 1;
+            padding: 10px 0;
+        }
+        
+        /* Menu Group */
+        .menu-group {
+            border-bottom: 1px solid #34495e;
+        }
+        
+        .menu-group:last-child {
+            border-bottom: none;
+        }
+        
+        .menu-header {
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            font-size: 15px;
+        }
+        
+        .menu-header:hover {
+            background: #34495e;
+        }
+        
+        .menu-header.active {
+            background: #34495e;
+            color: #3498db;
+        }
+        
+        .menu-arrow {
+            transition: transform 0.3s;
+            font-size: 12px;
+        }
+        
+        .menu-header.active .menu-arrow {
+            transform: rotate(180deg);
+        }
+        
+        /* Submenu */
+        .submenu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            background: #253443;
+        }
+        
+        .menu-group.expanded .submenu {
+            max-height: 500px;
+            transition: max-height 0.3s ease-in;
+        }
+        
+        .submenu-item {
+            padding: 10px 20px 10px 40px;
+            display: block;
+            color: #bdc3c7;
+            text-decoration: none;
+            transition: all 0.3s;
+            font-size: 14px;
+            border-left: 3px solid transparent;
+        }
+        
+        .submenu-item:hover {
+            background: #1a252f;
+            color: #ecf0f1;
+            border-left-color: #3498db;
+        }
+        
+        .submenu-item.active {
+            background: #1a252f;
+            color: #3498db;
+            border-left-color: #e74c3c;
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+        
+        .placeholder-container {
+            background: white;
+            border-radius: 8px;
+            padding: 60px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .placeholder-icon {
+            font-size: 64px;
+            color: #bdc3c7;
+            margin-bottom: 20px;
+        }
+        
+        .placeholder-title {
+            font-size: 24px;
+            color: #34495e;
+            margin-bottom: 10px;
+        }
+        
+        .placeholder-text {
+            font-size: 16px;
+            color: #95a5a6;
+        }
+    </style>
+
+    <!-- CRM Unified Assets -->
+    <link rel="stylesheet" href="crm_assets/css/layout.css">
+    <link rel="stylesheet" href="crm_assets/css/components.css">
+    <link rel="stylesheet" href="crm_assets/css/theme-creatio.css">
+    
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>eformsign CRM</h2>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <!-- 1. 고객관리 -->
+                <div class="nav-group expanded">
+                    <div class="nav-group-header" onclick="toggleNavGroup(this)">
+                        <span class="icon">👥</span>
+                        <span class="nav-group-title">고객관리</span>
+                        <span class="arrow">▶</span>
+                    </div>
+                    <div class="nav-submenu">
+                        <a href="company.html" class="nav-subitem active">회사관리</a>
+                        <a href="company-group.html" class="nav-subitem">회사그룹관리</a>
+                    </div>
+                </div>
+                
+                <!-- 2. 영업관리 -->
+                <div class="nav-group">
+                    <div class="nav-group-header" onclick="toggleNavGroup(this)">
+                        <span class="icon">💼</span>
+                        <span class="nav-group-title">영업관리</span>
+                        <span class="arrow">▶</span>
+                    </div>
+                    <div class="nav-submenu">
+                        <a href="inbound.html" class="nav-subitem">인바운드</a>
+                        <a href="outbound.html" class="nav-subitem">아웃바운드</a>
+                        <a href="sales-status.html" class="nav-subitem">영업현황</a>
+                    </div>
+                </div>
+                
+                <!-- 3. 사업관리 -->
+                <div class="nav-group">
+                    <div class="nav-group-header" onclick="toggleNavGroup(this)">
+                        <span class="icon">📊</span>
+                        <span class="nav-group-title">사업관리</span>
+                        <span class="arrow">▶</span>
+                    </div>
+                    <div class="nav-submenu">
+                        <a href="overview.html" class="nav-subitem">종합현황관리</a>
+                        <a href="pricing.html" class="nav-subitem">요금제관리</a>
+                        <a href="performance.html" class="nav-subitem">실적관리</a>
+                        <a href="campaign.html" class="nav-subitem">캠페인 관리</a>
+                        <a href="channel.html" class="nav-subitem">채널 관리</a>
+                    </div>
+                </div>
+                
+                <!-- 4. 기술지원관리 -->
+                <div class="nav-group">
+                    <div class="nav-group-header" onclick="toggleNavGroup(this)">
+                        <span class="icon">📊</span>
+                        <span class="nav-group-title">기술지원관리</span>
+                        <span class="arrow">▶</span>
+                    </div>
+                    <div class="nav-submenu">
+                        <a href="voc.html" class="nav-subitem">VoC 관리</a>
+                    </div>
+                </div>
+                
+                <!-- 통계 및 분석 -->
+                <div class="nav-group">
+                    <div class="nav-group-header" onclick="toggleNavGroup(this)">
+                        <span class="icon">📈</span>
+                        <span class="nav-group-title">통계 및 분석</span>
+                        <span class="arrow">▶</span>
+                    </div>
+                    <div class="nav-submenu">
+                        <a href="index.html" class="nav-subitem">매출 현황</a>
+                    </div>
+                </div>
+                
+                <!-- 6. 마이페이지 -->
+                <div class="nav-group">
+                    <div class="nav-group-header" onclick="toggleNavGroup(this)">
+                        <span class="icon">📊</span>
+                        <span class="nav-group-title">마이페이지</span>
+                        <span class="arrow">▶</span>
+                    </div>
+                    <div class="nav-submenu">
+                        <a href="mypage.html" class="nav-subitem">마이페이지</a>
+                    </div>
+                </div>
+            </nav>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <header class="header">
+                <h1>캠페인 관리</h1>
+            </header>
+            
+            <div class="content">
+                <div class="placeholder-container">
+                    <div class="placeholder-icon">📢</div>
+                    <h2 class="placeholder-title">캠페인 관리 페이지</h2>
+                    <p class="placeholder-text">이 페이지는 현재 준비 중입니다.</p>
+                    <p class="placeholder-text">곧 서비스될 예정입니다.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function toggleMenu(header) {
+            const menuGroup = header.parentElement;
+            const wasExpanded = menuGroup.classList.contains('expanded');
+            
+            // Close all other menus
+            document.querySelectorAll('.menu-group').forEach(group => {
+                group.classList.remove('expanded');
+                group.querySelector('.menu-header').classList.remove('active');
+            });
+            
+            // Toggle current menu
+            if (!wasExpanded) {
+                menuGroup.classList.add('expanded');
+                header.classList.add('active');
+            }
+        }
+        
+        // Auto-expand menu based on current page
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentPath = window.location.pathname.split('/').pop();
+            const activeLink = document.querySelector(`a[href="\${currentPath}"]`);
+            
+            if (activeLink) {
+                activeLink.classList.add('active');
+                const menuGroup = activeLink.closest('.menu-group');
+                if (menuGroup) {
+                    menuGroup.classList.add('expanded');
+                    menuGroup.querySelector('.menu-header').classList.add('active');
+                }
+            }
+        });
+    </script>
+
+    <!-- CRM Unified JS -->
+    <script src="crm_assets/js/common.js"></script>
+    <script>window.CRM && window.CRM.initSidebar && window.CRM.initSidebar();</script>
+    
+</body>
+</html>

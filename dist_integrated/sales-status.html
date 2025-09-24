@@ -1,0 +1,1946 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>영업 파이프라인 - CRM</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', sans-serif;
+            background: #f5f5f7;
+            color: #333;
+        }
+        
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 240px;
+            background: #2c3e50;
+            color: white;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            background: #1a252f;
+            border-bottom: 1px solid #34495e;
+        }
+        
+        .sidebar-nav {
+            flex: 1;
+            padding: 20px 0;
+        }
+        
+        .nav-item {
+            padding: 12px 20px;
+            display: block;
+            color: #ecf0f1;
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+        
+        .nav-item:hover {
+            background: #34495e;
+            border-left-color: #3498db;
+        }
+        
+        .nav-item.active {
+            background: #34495e;
+            border-left-color: #e74c3c;
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+        
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        /* Filter Section */
+        .filter-section {
+            background: white;
+            padding: 15px 30px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        .filter-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .filter-label {
+            font-size: 13px;
+            color: #666;
+        }
+        
+        .filter-select {
+            padding: 5px 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+            background: white;
+        }
+        
+        /* KPI Section */
+        .kpi-section {
+            padding: 20px 30px;
+            background: white;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 20px;
+        }
+        
+        .kpi-card {
+            text-align: center;
+        }
+        
+        .kpi-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        
+        .kpi-label {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+        
+        .kpi-change {
+            font-size: 11px;
+            margin-top: 5px;
+        }
+        
+        .change-positive {
+            color: #27ae60;
+        }
+        
+        .change-negative {
+            color: #e74c3c;
+        }
+        
+        /* Pipeline Section */
+        .pipeline-container {
+            flex: 1;
+            overflow-x: auto;
+            padding: 20px;
+            background: #f5f5f7;
+        }
+        
+        .pipeline-board {
+            display: flex;
+            gap: 15px;
+            min-width: fit-content;
+            height: 100%;
+        }
+        
+        .pipeline-column {
+            width: 280px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .column-header {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .column-header:hover {
+            background: #f8f9fa;
+        }
+        
+        .column-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2c3e50;
+            flex: 1;
+        }
+        
+        .column-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .column-count {
+            background: #e0e0e0;
+            color: #666;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+        }
+        
+        .column-expand-btn {
+            padding: 4px 8px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            color: #666;
+            font-size: 18px;
+            transition: all 0.2s;
+        }
+        
+        .column-expand-btn:hover {
+            color: #3498db;
+            background: #e3f2fd;
+            border-radius: 4px;
+        }
+        
+        .column-collapse-btn {
+            padding: 2px 6px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            color: #666;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+        
+        .column-collapse-btn:hover {
+            color: #3498db;
+        }
+        
+        .column-collapsed .cards-container,
+        .column-collapsed .column-stats {
+            display: none;
+        }
+        
+        .column-collapsed {
+            width: 200px;
+        }
+        
+        .column-stats {
+            padding: 10px 15px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+        
+        .stats-label {
+            color: #7f8c8d;
+        }
+        
+        .stats-value {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .cards-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+        
+        .deal-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 8px;
+            cursor: move;
+            transition: all 0.2s;
+            position: relative;
+        }
+        
+        .deal-card:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+        
+        .deal-card.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+        }
+        
+        .cards-container.drag-over {
+            background: #f0f8ff;
+            border: 2px dashed #3498db;
+        }
+        
+        .deal-company {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .deal-info {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-bottom: 3px;
+        }
+        
+        .deal-amount {
+            font-size: 14px;
+            font-weight: 600;
+            color: #3498db;
+            margin-top: 8px;
+        }
+        
+        .deal-badges {
+            display: flex;
+            gap: 5px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .badge {
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: 500;
+        }
+        
+        .badge-new {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+        
+        .badge-renewal {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+        
+        .badge-urgent {
+            background: #ffebee;
+            color: #c62828;
+        }
+        
+        .badge-prepaid {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+        
+        .badge-business {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        
+        .badge-inbound {
+            background: #e1f5fe;
+            color: #0277bd;
+        }
+        
+        .badge-outbound {
+            background: #fce4ec;
+            color: #c2185b;
+        }
+        
+        .progress-bar {
+            height: 4px;
+            background: #e0e0e0;
+            border-radius: 2px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #3498db;
+            border-radius: 2px;
+            transition: width 0.3s;
+        }
+        
+        /* Add deal button */
+        .add-deal-btn {
+            padding: 8px;
+            margin: 10px;
+            border: 2px dashed #ddd;
+            border-radius: 6px;
+            background: transparent;
+            color: #999;
+            cursor: pointer;
+            font-size: 13px;
+            text-align: center;
+            transition: all 0.2s;
+        }
+        
+        .add-deal-btn:hover {
+            border-color: #3498db;
+            color: #3498db;
+            background: #f0f8ff;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 9999;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            animation: slideUp 0.3s ease;
+        }
+        
+        .modal-content.large {
+            max-width: 1200px;
+        }
+        
+        .modal-header {
+            padding: 20px 30px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8f9fa;
+        }
+        
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .modal-close {
+            width: 30px;
+            height: 30px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 24px;
+            color: #6c757d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+        
+        .modal-close:hover {
+            background: #e9ecef;
+            color: #495057;
+        }
+        
+        .modal-body {
+            padding: 30px;
+            max-height: calc(90vh - 140px);
+            overflow-y: auto;
+        }
+        
+        .modal-footer {
+            padding: 20px 30px;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            background: #f8f9fa;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #495057;
+            margin-bottom: 8px;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .btn-cancel {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-cancel:hover {
+            background: #5a6268;
+        }
+        
+        .btn-submit {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-submit:hover {
+            background: #218838;
+        }
+        
+        /* Large View Modal */
+        .large-view-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+        }
+        
+        /* 추가된 스타일 */
+        .payment-installment-fields {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        
+        .installment-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 80px;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        
+        .installment-row .form-control {
+            margin-bottom: 0;
+        }
+        
+        .btn-add-installment {
+            background: #3498db;
+            color: white;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        
+        .btn-add-installment:hover {
+            background: #2980b9;
+        }
+        
+        .btn-remove-installment {
+            background: #e74c3c;
+            color: white;
+            padding: 4px 8px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .btn-remove-installment:hover {
+            background: #c0392b;
+        }
+        
+        .document-upload-group {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        
+        .document-row {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        
+        .document-label {
+            font-size: 12px;
+            color: #495057;
+            font-weight: 500;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+    </style>
+
+    <!-- CRM Unified Assets -->
+    <link rel="stylesheet" href="crm_assets/css/layout.css">
+    <link rel="stylesheet" href="crm_assets/css/components.css">
+    <link rel="stylesheet" href="crm_assets/css/theme-creatio.css">
+    
+</head>
+<body>
+<div class="container">
+        <!-- Enhanced Sidebar with Hierarchical Menu -->
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>eformsign CRM</h2>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <!-- 1. 고객관리 -->
+                <div class="nav-group expanded">
+                    <div class="nav-group-header" onclick="toggleNavGroup(this)">
+                        <span class="icon">👥</span>
+                        <span class="nav-group-title">고객관리</span>
+                        <span class="arrow">▶</span>
+                    </div>
+                    <div class="nav-submenu">
+                        <a href="company.html" class="nav-subitem">회사관리</a>
+                        <a href="company-group.html" class="nav-subitem">회사그룹관리</a>
+                    </div>
+                </div>
+                
+                <!-- 2. 영업관리 -->
+                <div class="nav-group">
+                    <div class="nav-group-header" onclick="toggleNavGroup(this)">
+                        <span class="icon">💼</span>
+                        <span class="nav-group-title">영업관리</span>
+                        <span class="arrow">▶</span>
+                    </div>
+                    <div class="nav-submenu">
+                        <a href="inbound.html" class="nav-subitem">인바운드</a>
+                        <a href="outbound.html" class="nav-subitem">아웃바운드</a>
+                        <a href="sales-status.html" class="nav-subitem active">영업현황</a>
+                    </div>
+                </div>
+                
+                <!-- 3. 사업관리 -->
+                <div class="nav-group">
+                    <div class="nav-group-header" onclick="toggleNavGroup(this)">
+                        <span class="icon">📊</span>
+                        <span class="nav-group-title">사업관리</span>
+                        <span class="arrow">▶</span>
+                    </div>
+                    <div class="nav-submenu">
+                        <a href="overview.html" class="nav-subitem">종합현황관리</a>
+                        <a href="pricing.html" class="nav-subitem">요금제관리</a>
+                        <a href="performance.html" class="nav-subitem">실적관리</a>
+                        <a href="campaign.html" class="nav-subitem">캠페인 관리</a>
+                        <a href="channel.html" class="nav-subitem">채널 관리</a>
+                    </div>
+                </div>
+                
+                <!-- 4. 기술지원관리 -->
+                <div class="nav-group">
+                    <div class="nav-group-header" onclick="toggleNavGroup(this)">
+                        <span class="icon">📊</span>
+                        <span class="nav-group-title">기술지원관리</span>
+                        <span class="arrow">▶</span>
+                    </div>
+                    <div class="nav-submenu">
+                        <a href="voc.html" class="nav-subitem">VoC 관리</a>
+                    </div>
+                </div>
+                
+                <!-- 통계 및 분석 -->
+                <div class="nav-group">
+                    <div class="nav-group-header" onclick="toggleNavGroup(this)">
+                        <span class="icon">📈</span>
+                        <span class="nav-group-title">통계 및 분석</span>
+                        <span class="arrow">▶</span>
+                    </div>
+                    <div class="nav-submenu">
+                        <a href="index.html" class="nav-subitem">매출 현황</a>
+                    </div>
+                </div>
+                
+                <!-- 6. 마이페이지 -->
+                <div class="nav-group">
+                    <div class="nav-group-header" onclick="toggleNavGroup(this)">
+                        <span class="icon">📊</span>
+                        <span class="nav-group-title">마이페이지</span>
+                        <span class="arrow">▶</span>
+                    </div>
+                    <div class="nav-submenu">
+                        <a href="mypage.html" class="nav-subitem">마이페이지</a>
+                    </div>
+                </div>
+            </nav>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <h1>영업 파이프라인</h1>
+                <div class="header-actions">
+                    <button class="btn btn-secondary">엑셀 다운로드</button>
+                    <button class="btn btn-primary" onclick="openNewDealModal()">+ 새 영업 건</button>
+                </div>
+            </header>
+            
+            <!-- Filter Section -->
+            <div class="filter-section">
+                <div class="filter-item">
+                    <span class="filter-label">검색:</span>
+                    <input type="text" class="filter-select" placeholder="회사명, 담당자 검색" style="width: 180px;">
+                </div>
+                <div class="filter-item">
+                    <span class="filter-label">날짜:</span>
+                    <input type="date" class="filter-select" style="width: 140px;">
+                    <span style="padding: 0 5px;">~</span>
+                    <input type="date" class="filter-select" style="width: 140px;">
+                </div>
+                <div class="filter-item">
+                    <span class="filter-label">담당자:</span>
+                    <select class="filter-select">
+                        <option>전체</option>
+                        <option>김영희</option>
+                        <option>박민수</option>
+                        <option>이지은</option>
+                    </select>
+                </div>
+                <div class="filter-item" style="margin-left: auto;">
+                    <button class="btn btn-primary">조회</button>
+                </div>
+            </div>
+            
+            <!-- KPI Section -->
+            <div class="kpi-section">
+                <div class="kpi-grid" style="grid-template-columns: repeat(4, 1fr); max-width: 900px;">
+                    <div class="kpi-card">
+                        <div class="kpi-value">52건</div>
+                        <div class="kpi-label">총 영업 건수</div>
+                        <div class="kpi-change change-positive">▲ 18% vs 지난달</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-value">12건</div>
+                        <div class="kpi-label">이번달 신규 리드</div>
+                        <div class="kpi-change change-positive">▲ 20% vs 지난달</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-value">68%</div>
+                        <div class="kpi-label">전환율</div>
+                        <div class="kpi-change change-negative">▼ 3% vs 지난달</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-value">₩3.2B</div>
+                        <div class="kpi-label">예상 매출액</div>
+                        <div class="kpi-change change-positive">▲ 25% vs 지난달</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Pipeline Board -->
+            <div class="pipeline-container">
+                <div class="pipeline-board">
+                    <!-- Column 1: 리드 고객 생성 -->
+                    <div class="pipeline-column" data-stage="lead">
+                        <div class="column-header" onclick="toggleColumn(this)">
+                            <span class="column-title">리드 고객 생성</span>
+                            <div class="column-actions">
+                                <span class="column-count">8</span>
+                                <button class="column-expand-btn" onclick="event.stopPropagation(); openLargeView('lead')" title="크게보기">⊞</button>
+                                <button class="column-collapse-btn" onclick="event.stopPropagation(); toggleColumn(this.parentElement.parentElement)">▼</button>
+                            </div>
+                        </div>
+                        <div class="column-stats">
+                            <div class="stats-row">
+                                <span class="stats-label">총액:</span>
+                                <span class="stats-value">₩640M</span>
+                            </div>
+                            <div class="stats-row">
+                                <span class="stats-label">평균:</span>
+                                <span class="stats-value">₩80M</span>
+                            </div>
+                        </div>
+                        <div class="cards-container">
+                            <div class="deal-card">
+                                <div class="deal-company">삼성전자</div>
+                                <div class="deal-info">담당: 김영희</div>
+                                <div class="deal-info">예상 마감: 2024-08-15</div>
+                                <div class="deal-amount">₩150M</div>
+                                <div class="deal-badges">
+                                    <span class="badge badge-new">신규</span>
+                                    <span class="badge badge-inbound">인바운드</span>
+                                    <span class="badge badge-business">Business</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 16.7%;"></div>
+                                </div>
+                            </div>
+                            <div class="deal-card">
+                                <div class="deal-company">현대자동차</div>
+                                <div class="deal-info">담당: 박민수</div>
+                                <div class="deal-info">예상 마감: 2024-08-20</div>
+                                <div class="deal-amount">₩120M</div>
+                                <div class="deal-badges">
+                                    <span class="badge badge-new">신규</span>
+                                    <span class="badge badge-outbound">아웃바운드</span>
+                                    <span class="badge badge-prepaid">Prepaid</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 16.7%;"></div>
+                                </div>
+                            </div>
+                            <div class="deal-card">
+                                <div class="deal-company">SK하이닉스</div>
+                                <div class="deal-info">담당: 이지은</div>
+                                <div class="deal-info">예상 마감: 2024-08-25</div>
+                                <div class="deal-amount">₩90M</div>
+                                <div class="deal-badges">
+                                    <span class="badge badge-new">신규</span>
+                                    <span class="badge badge-inbound">인바운드</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 16.7%;"></div>
+                                </div>
+                            </div>
+                            <button class="add-deal-btn">+ 새 영업 건 추가</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Column 2: 데모 요청 -->
+                    <div class="pipeline-column" data-stage="demo">
+                        <div class="column-header" onclick="toggleColumn(this)">
+                            <span class="column-title">데모 요청</span>
+                            <div class="column-actions">
+                                <span class="column-count">6</span>
+                                <button class="column-expand-btn" onclick="event.stopPropagation(); openLargeView('demo')" title="크게보기">⊞</button>
+                                <button class="column-collapse-btn" onclick="event.stopPropagation(); toggleColumn(this.parentElement.parentElement)">▼</button>
+                            </div>
+                        </div>
+                        <div class="column-stats">
+                            <div class="stats-row">
+                                <span class="stats-label">총액:</span>
+                                <span class="stats-value">₩520M</span>
+                            </div>
+                            <div class="stats-row">
+                                <span class="stats-label">평균:</span>
+                                <span class="stats-value">₩86.7M</span>
+                            </div>
+                        </div>
+                        <div class="cards-container">
+                            <div class="deal-card">
+                                <div class="deal-company">LG전자</div>
+                                <div class="deal-info">담당: 정현우</div>
+                                <div class="deal-info">데모일: 2024-07-10</div>
+                                <div class="deal-amount">₩110M</div>
+                                <div class="deal-badges">
+                                    <span class="badge badge-renewal">갱신</span>
+                                    <span class="badge badge-business">Business</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 33.3%;"></div>
+                                </div>
+                            </div>
+                            <div class="deal-card">
+                                <div class="deal-company">네이버</div>
+                                <div class="deal-info">담당: 김민준</div>
+                                <div class="deal-info">데모일: 2024-07-12</div>
+                                <div class="deal-amount">₩95M</div>
+                                <div class="deal-badges">
+                                    <span class="badge badge-new">신규</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 33.3%;"></div>
+                                </div>
+                            </div>
+                            <button class="add-deal-btn">+ 새 영업 건 추가</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Column 3: POC 요청 -->
+                    <div class="pipeline-column" data-stage="poc">
+                        <div class="column-header" onclick="toggleColumn(this)">
+                            <span class="column-title">POC 요청</span>
+                            <div class="column-actions">
+                                <span class="column-count">7</span>
+                                <button class="column-expand-btn" onclick="event.stopPropagation(); openLargeView('poc')" title="크게보기">⊞</button>
+                                <button class="column-collapse-btn" onclick="event.stopPropagation(); toggleColumn(this.parentElement.parentElement)">▼</button>
+                            </div>
+                        </div>
+                        <div class="column-stats">
+                            <div class="stats-row">
+                                <span class="stats-label">총액:</span>
+                                <span class="stats-value">₩680M</span>
+                            </div>
+                            <div class="stats-row">
+                                <span class="stats-label">평균:</span>
+                                <span class="stats-value">₩97.1M</span>
+                            </div>
+                        </div>
+                        <div class="cards-container">
+                            <div class="deal-card">
+                                <div class="deal-company">카카오</div>
+                                <div class="deal-info">담당: 김영희</div>
+                                <div class="deal-info">POC 기간: 2024-07-01 ~ 2024-07-30</div>
+                                <div class="deal-info">제공 문서: 5건</div>
+                                <div class="deal-amount">₩130M</div>
+                                <div class="deal-badges">
+                                    <span class="badge badge-new">신규</span>
+                                    <span class="badge badge-urgent">긴급</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 50%;"></div>
+                                </div>
+                            </div>
+                            <div class="deal-card">
+                                <div class="deal-company">포스코</div>
+                                <div class="deal-info">담당: 박민수</div>
+                                <div class="deal-info">POC 기간: 2024-07-05 ~ 2024-07-19</div>
+                                <div class="deal-info">제공 문서: 3건</div>
+                                <div class="deal-amount">₩85M</div>
+                                <div class="deal-badges">
+                                    <span class="badge badge-renewal">갱신</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 50%;"></div>
+                                </div>
+                            </div>
+                            <div class="deal-card">
+                                <div class="deal-company">SK텔레콤</div>
+                                <div class="deal-info">담당: 이지은</div>
+                                <div class="deal-info">POC 기간: 2024-07-10 ~ 2024-07-31</div>
+                                <div class="deal-info">제공 문서: 7건</div>
+                                <div class="deal-amount">₩200M</div>
+                                <div class="deal-badges">
+                                    <span class="badge badge-new">신규</span>
+                                    <span class="badge badge-prepaid">Prepaid-Enterprise</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 50%;"></div>
+                                </div>
+                            </div>
+                            <button class="add-deal-btn">+ 새 영업 건 추가</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Column 4: 제안/가격 -->
+                    <div class="pipeline-column" data-stage="proposal">
+                        <div class="column-header" onclick="toggleColumn(this)">
+                            <span class="column-title">제안/가격</span>
+                            <div class="column-actions">
+                                <span class="column-count">9</span>
+                                <button class="column-expand-btn" onclick="event.stopPropagation(); openLargeView('proposal')" title="크게보기">⊞</button>
+                                <button class="column-collapse-btn" onclick="event.stopPropagation(); toggleColumn(this.parentElement.parentElement)">▼</button>
+                            </div>
+                        </div>
+                        <div class="column-stats">
+                            <div class="stats-row">
+                                <span class="stats-label">총액:</span>
+                                <span class="stats-value">₩890M</span>
+                            </div>
+                            <div class="stats-row">
+                                <span class="stats-label">평균:</span>
+                                <span class="stats-value">₩98.9M</span>
+                            </div>
+                        </div>
+                        <div class="cards-container">
+                            <div class="deal-card">
+                                <div class="deal-company">신한은행</div>
+                                <div class="deal-info">담당: 정현우</div>
+                                <div class="deal-info">제안서 발송: 2024-06-28</div>
+                                <div class="deal-amount">₩180M</div>
+                                <div class="deal-badges">
+                                    <span class="badge badge-new">신규</span>
+                                    <span class="badge badge-business">Business</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 66.7%;"></div>
+                                </div>
+                            </div>
+                            <div class="deal-card">
+                                <div class="deal-company">CJ그룹</div>
+                                <div class="deal-info">담당: 김민준</div>
+                                <div class="deal-info">제안서 발송: 2024-06-30</div>
+                                <div class="deal-amount">₩145M</div>
+                                <div class="deal-badges">
+                                    <span class="badge badge-renewal">갱신</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 66.7%;"></div>
+                                </div>
+                            </div>
+                            <div class="deal-card">
+                                <div class="deal-company">두산그룹</div>
+                                <div class="deal-info">담당: 김영희</div>
+                                <div class="deal-info">제안서 발송: 2024-07-02</div>
+                                <div class="deal-amount">₩165M</div>
+                                <div class="deal-badges">
+                                    <span class="badge badge-new">신규</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 66.7%;"></div>
+                                </div>
+                            </div>
+                            <button class="add-deal-btn">+ 새 영업 건 추가</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Column 5: 협상/커밋 -->
+                    <div class="pipeline-column" data-stage="negotiation">
+                        <div class="column-header" onclick="toggleColumn(this)">
+                            <span class="column-title">협상/커밋</span>
+                            <div class="column-actions">
+                                <span class="column-count">11</span>
+                                <button class="column-expand-btn" onclick="event.stopPropagation(); openLargeView('negotiation')" title="크게보기">⊞</button>
+                                <button class="column-collapse-btn" onclick="event.stopPropagation(); toggleColumn(this.parentElement.parentElement)">▼</button>
+                            </div>
+                        </div>
+                        <div class="column-stats">
+                            <div class="stats-row">
+                                <span class="stats-label">총액:</span>
+                                <span class="stats-value">₩1.3B</span>
+                            </div>
+                            <div class="stats-row">
+                                <span class="stats-label">평균:</span>
+                                <span class="stats-value">₩118M</span>
+                            </div>
+                        </div>
+                        <div class="cards-container">
+                            <div class="deal-card">
+                                <div class="deal-company">한국전력</div>
+                                <div class="deal-info">담당: 박민수</div>
+                                <div class="deal-info">협상 단계: 최종</div>
+                                <div class="deal-amount">₩250M</div>
+                                <div class="deal-badges">
+                                    <span class="badge badge-new">신규</span>
+                                    <span class="badge badge-urgent">긴급</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 83.3%;"></div>
+                                </div>
+                            </div>
+                            <div class="deal-card">
+                                <div class="deal-company">KT</div>
+                                <div class="deal-info">담당: 이지은</div>
+                                <div class="deal-info">협상 단계: 가격 조정</div>
+                                <div class="deal-amount">₩195M</div>
+                                <div class="deal-badges">
+                                    <span class="badge badge-renewal">갱신</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 83.3%;"></div>
+                                </div>
+                            </div>
+                            <div class="deal-card">
+                                <div class="deal-company">한화그룹</div>
+                                <div class="deal-info">담당: 정현우</div>
+                                <div class="deal-info">협상 단계: 계약 검토</div>
+                                <div class="deal-amount">₩175M</div>
+                                <div class="deal-badges">
+                                    <span class="badge badge-new">신규</span>
+                                    <span class="badge badge-prepaid">Prepaid-Enterprise</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 83.3%;"></div>
+                                </div>
+                            </div>
+                            <button class="add-deal-btn">+ 새 영업 건 추가</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Column 6: 계약확정 -->
+                    <div class="pipeline-column" data-stage="closed">
+                        <div class="column-header" onclick="toggleColumn(this)">
+                            <span class="column-title">계약확정</span>
+                            <div class="column-actions">
+                                <span class="column-count">11</span>
+                                <button class="column-expand-btn" onclick="event.stopPropagation(); openLargeView('closed')" title="크게보기">⊞</button>
+                                <button class="column-collapse-btn" onclick="event.stopPropagation(); toggleColumn(this.parentElement.parentElement)">▼</button>
+                            </div>
+                        </div>
+                        <div class="column-stats">
+                            <div class="stats-row">
+                                <span class="stats-label">총액:</span>
+                                <span class="stats-value">₩1.8B</span>
+                            </div>
+                            <div class="stats-row">
+                                <span class="stats-label">평균:</span>
+                                <span class="stats-value">₩163.6M</span>
+                            </div>
+                        </div>
+                        <div class="cards-container">
+                            <div class="deal-card" style="opacity: 0.8;">
+                                <div class="deal-company">GS그룹</div>
+                                <div class="deal-info">담당: 김영희</div>
+                                <div class="deal-info">계약일: 2024-06-20</div>
+                                <div class="deal-info">납입: 일시불</div>
+                                <div class="deal-amount" style="color: #27ae60;">₩210M</div>
+                                <div class="deal-badges">
+                                    <span class="badge badge-new">신규</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 100%; background: #27ae60;"></div>
+                                </div>
+                            </div>
+                            <div class="deal-card" style="opacity: 0.8;">
+                                <div class="deal-company">롯데그룹</div>
+                                <div class="deal-info">담당: 김민준</div>
+                                <div class="deal-info">계약일: 2024-06-15</div>
+                                <div class="deal-info">납입: 3회 분할</div>
+                                <div class="deal-amount" style="color: #27ae60;">₩185M</div>
+                                <div class="deal-badges">
+                                    <span class="badge badge-renewal">갱신</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 100%; background: #27ae60;"></div>
+                                </div>
+                            </div>
+                            <button class="add-deal-btn">+ 새 영업 건 추가</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 새 영업 건 추가/편집 모달 -->
+    <div class="modal" id="dealModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">새 영업 건 추가</h2>
+                <button class="modal-close" onclick="closeDealModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="dealForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">회사명 *</label>
+                            <input type="text" class="form-control" id="companyName" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">담당자</label>
+                            <select class="form-control" id="manager">
+                                <option>김영희</option>
+                                <option>박민수</option>
+                                <option>이지은</option>
+                                <option>정현우</option>
+                                <option>김민준</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">단계</label>
+                            <select class="form-control" id="stage" onchange="updateStageFields()">
+                                <option value="lead">리드 고객 생성</option>
+                                <option value="demo">데모 요청</option>
+                                <option value="poc">POC 요청</option>
+                                <option value="proposal">제안/가격</option>
+                                <option value="negotiation">협상/커밋</option>
+                                <option value="closed">계약확정</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">예상 금액</label>
+                            <input type="text" class="form-control" id="amount" placeholder="₩0">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">예상 마감일</label>
+                            <input type="date" class="form-control" id="expectedDate">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">계약 종류</label>
+                            <select class="form-control" id="contractType">
+                                <option>신규</option>
+                                <option>갱신</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">제품 유형</label>
+                        <select class="form-control" id="productType">
+                            <option>SaaS</option>
+                            <option>CSAP</option>
+                            <option>OnPremise</option>
+                        </select>
+                    </div>
+                    
+                    <!-- 리드 고객 생성 단계 추가 필드 -->
+                    <div class="form-group" id="leadTypeGroup" style="display: none;">
+                        <label class="form-label">유형</label>
+                        <select class="form-control" id="leadType">
+                            <option value="inbound">인바운드</option>
+                            <option value="outbound">아웃바운드</option>
+                        </select>
+                    </div>
+                    
+                    <!-- 데모 단계 필드 -->
+                    <div class="form-group" id="demoDateGroup" style="display: none;">
+                        <label class="form-label">데모 예정일</label>
+                        <input type="date" class="form-control" id="demoDate">
+                    </div>
+                    
+                    <!-- POC 단계 추가 필드 -->
+                    <div class="form-row" id="pocDateGroup" style="display: none;">
+                        <div class="form-group">
+                            <label class="form-label">POC 시작일</label>
+                            <input type="date" class="form-control" id="pocStartDate">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">POC 종료일</label>
+                            <input type="date" class="form-control" id="pocEndDate">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" id="pocDocumentGroup" style="display: none;">
+                        <label class="form-label">제공 문서 건수</label>
+                        <input type="number" class="form-control" id="pocDocumentCount" placeholder="예: 5" min="0">
+                    </div>
+                    
+                    <!-- 제안/가격 단계 필드 -->
+                    <div class="form-group" id="proposalLinkGroup" style="display: none;">
+                        <label class="form-label">제안서 링크</label>
+                        <input type="text" class="form-control" id="proposalLink" placeholder="제안서 이폼사인 링크 입력">
+                    </div>
+                    
+                    <!-- 협상/커밋 단계 필드 -->
+                    <div class="form-group" id="negotiationStatusGroup" style="display: none;">
+                        <label class="form-label">협상 단계</label>
+                        <select class="form-control" id="negotiationStatus">
+                            <option>초기 협상</option>
+                            <option>가격 조정</option>
+                            <option>계약 검토</option>
+                            <option>최종 협상</option>
+                        </select>
+                    </div>
+                    
+                    <!-- 계약확정 단계 추가 필드 -->
+                    <div class="form-group" id="contractDateGroup" style="display: none;">
+                        <label class="form-label">계약 확정일</label>
+                        <input type="date" class="form-control" id="contractDate">
+                    </div>
+                    
+                    <div class="document-upload-group" id="contractDocumentGroup" style="display: none;">
+                        <h4 style="font-size: 14px; margin-bottom: 15px; color: #495057;">계약 문서</h4>
+                        <div class="document-row">
+                            <span class="document-label">최종견적서</span>
+                            <input type="text" class="form-control" id="finalQuote" placeholder="문서 링크 또는 파일명">
+                        </div>
+                        <div class="document-row">
+                            <span class="document-label">수주보고서</span>
+                            <input type="text" class="form-control" id="orderReport" placeholder="문서 링크 또는 파일명">
+                        </div>
+                        <div class="document-row">
+                            <span class="document-label">계약서</span>
+                            <input type="text" class="form-control" id="contract" placeholder="문서 링크 또는 파일명">
+                        </div>
+                        <div class="document-row">
+                            <span class="document-label">납품확인서</span>
+                            <input type="text" class="form-control" id="deliveryConfirm" placeholder="문서 링크 또는 파일명">
+                        </div>
+                        <div class="document-row">
+                            <span class="document-label">세금계산서</span>
+                            <input type="text" class="form-control" id="taxInvoice" placeholder="문서 링크 또는 파일명">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" id="paymentTypeGroup" style="display: none;">
+                        <label class="form-label">납입형태</label>
+                        <select class="form-control" id="paymentType" onchange="updatePaymentFields()">
+                            <option value="lump">일시불</option>
+                            <option value="installment">분할납부</option>
+                        </select>
+                    </div>
+                    
+                    <div class="payment-installment-fields" id="installmentFields" style="display: none;">
+                        <h4 style="font-size: 14px; margin-bottom: 15px; color: #495057;">분할납부 정보</h4>
+                        <div id="installmentList">
+                            <div class="installment-row">
+                                <input type="date" class="form-control" placeholder="납부일">
+                                <input type="text" class="form-control" placeholder="납부금액 (예: ₩50M)">
+                                <button type="button" class="btn-remove-installment" onclick="removeInstallment(this)">삭제</button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-add-installment" onclick="addInstallment()">+ 납부 일정 추가</button>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">메모</label>
+                        <textarea class="form-control" id="notes" rows="3" placeholder="추가 정보 입력"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-cancel" onclick="closeDealModal()">취소</button>
+                <button class="btn btn-submit" onclick="saveDeal()">저장</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 크게보기 모달 -->
+    <div class="modal" id="largeViewModal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h2 class="modal-title" id="largeViewTitle">전체 보기</h2>
+                <button class="modal-close" onclick="closeLargeViewModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="large-view-grid" id="largeViewGrid">
+                    <!-- 카드들이 여기에 표시됨 -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="closeLargeViewModal()">닫기</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentDealData = null;
+        let draggedCard = null;
+        let sourceColumn = null;
+        
+        // 컬럼 접기/펴기 토글
+        function toggleColumn(header) {
+            const column = header.closest('.pipeline-column');
+            column.classList.toggle('column-collapsed');
+            const collapseBtn = header.querySelector('.column-collapse-btn');
+            if (column.classList.contains('column-collapsed')) {
+                collapseBtn.textContent = '▶';
+            } else {
+                collapseBtn.textContent = '▼';
+            }
+        }
+        
+        // 새 영업 건 모달 열기
+        function openNewDealModal(stage = 'lead') {
+            currentDealData = null;
+            document.getElementById('modalTitle').textContent = '새 영업 건 추가';
+            document.getElementById('dealForm').reset();
+            document.getElementById('stage').value = stage;
+            
+            // 단계별 추가 필드 표시/숨김
+            updateStageFields();
+            
+            document.getElementById('dealModal').classList.add('active');
+        }
+        
+        // 영업 건 편집 모달 열기
+        function openEditDealModal(dealCard, newStage = null) {
+            const company = dealCard.querySelector('.deal-company').textContent;
+            const managerText = Array.from(dealCard.querySelectorAll('.deal-info')).find(el => el.textContent.includes('담당:'));
+            const manager = managerText ? managerText.textContent.replace('담당: ', '') : '김영희';
+            const amount = dealCard.querySelector('.deal-amount').textContent;
+            const stage = newStage || dealCard.closest('.pipeline-column').dataset.stage;
+            
+            document.getElementById('modalTitle').textContent = '영업 건 편집';
+            document.getElementById('companyName').value = company;
+            document.getElementById('manager').value = manager;
+            document.getElementById('amount').value = amount;
+            document.getElementById('stage').value = stage;
+            
+            // 저장된 데이터가 있다면 로드
+            if (dealCard.dataset.leadType) {
+                document.getElementById('leadType').value = dealCard.dataset.leadType;
+            }
+            if (dealCard.dataset.demoDate) {
+                document.getElementById('demoDate').value = dealCard.dataset.demoDate;
+            }
+            if (dealCard.dataset.pocStartDate) {
+                document.getElementById('pocStartDate').value = dealCard.dataset.pocStartDate;
+            }
+            if (dealCard.dataset.pocEndDate) {
+                document.getElementById('pocEndDate').value = dealCard.dataset.pocEndDate;
+            }
+            if (dealCard.dataset.pocDocumentCount) {
+                document.getElementById('pocDocumentCount').value = dealCard.dataset.pocDocumentCount;
+            }
+            if (dealCard.dataset.proposalLink) {
+                document.getElementById('proposalLink').value = dealCard.dataset.proposalLink;
+            }
+            if (dealCard.dataset.negotiationStatus) {
+                document.getElementById('negotiationStatus').value = dealCard.dataset.negotiationStatus;
+            }
+            if (dealCard.dataset.contractDate) {
+                document.getElementById('contractDate').value = dealCard.dataset.contractDate;
+            }
+            if (dealCard.dataset.paymentType) {
+                document.getElementById('paymentType').value = dealCard.dataset.paymentType;
+                updatePaymentFields();
+            }
+            
+            // 단계별 추가 필드 표시/숨김
+            updateStageFields();
+            
+            currentDealData = dealCard;
+            document.getElementById('dealModal').classList.add('active');
+        }
+        
+        // 모달 닫기
+        function closeDealModal() {
+            document.getElementById('dealModal').classList.remove('active');
+            currentDealData = null;
+        }
+        
+        // 영업 건 저장
+        function saveDeal() {
+            const formData = {
+                company: document.getElementById('companyName').value,
+                manager: document.getElementById('manager').value,
+                stage: document.getElementById('stage').value,
+                amount: document.getElementById('amount').value,
+                expectedDate: document.getElementById('expectedDate').value,
+                contractType: document.getElementById('contractType').value,
+                productType: document.getElementById('productType').value,
+                notes: document.getElementById('notes').value,
+                // 추가 필드들
+                leadType: document.getElementById('leadType').value,
+                demoDate: document.getElementById('demoDate').value,
+                pocStartDate: document.getElementById('pocStartDate').value,
+                pocEndDate: document.getElementById('pocEndDate').value,
+                pocDocumentCount: document.getElementById('pocDocumentCount').value,
+                proposalLink: document.getElementById('proposalLink').value,
+                negotiationStatus: document.getElementById('negotiationStatus').value,
+                contractDate: document.getElementById('contractDate').value,
+                paymentType: document.getElementById('paymentType').value,
+                // 계약 문서들
+                finalQuote: document.getElementById('finalQuote').value,
+                orderReport: document.getElementById('orderReport').value,
+                contract: document.getElementById('contract').value,
+                deliveryConfirm: document.getElementById('deliveryConfirm').value,
+                taxInvoice: document.getElementById('taxInvoice').value
+            };
+            
+            // 분할납부 정보 수집
+            if (formData.paymentType === 'installment') {
+                const installmentRows = document.querySelectorAll('#installmentList .installment-row');
+                formData.installments = Array.from(installmentRows).map(row => ({
+                    date: row.querySelector('input[type="date"]').value,
+                    amount: row.querySelectorAll('input')[1].value
+                }));
+            }
+            
+            if (currentDealData) {
+                // 편집 모드 - 카드 업데이트
+                updateDealCard(currentDealData, formData);
+            } else {
+                // 새로 추가 - 새 카드 생성
+                createNewDealCard(formData);
+            }
+            
+            closeDealModal();
+        }
+        
+        // 새 카드 생성
+        function createNewDealCard(data) {
+            const targetColumn = document.querySelector(`[data-stage="${data.stage}"] .cards-container`);
+            const newCard = document.createElement('div');
+            newCard.className = 'deal-card';
+            newCard.draggable = true;
+            
+            // 단계별 표시 정보 설정
+            let stageInfo = '';
+            let additionalInfo = '';
+            switch(data.stage) {
+                case 'lead':
+                    stageInfo = `예상 마감: ${data.expectedDate || '미정'}`;
+                    break;
+                case 'demo':
+                    stageInfo = data.demoDate ? `데모일: ${data.demoDate}` : '데모 예정';
+                    break;
+                case 'poc':
+                    if (data.pocStartDate && data.pocEndDate) {
+                        stageInfo = `POC 기간: ${data.pocStartDate} ~ ${data.pocEndDate}`;
+                    } else {
+                        stageInfo = 'POC 진행중';
+                    }
+                    if (data.pocDocumentCount) {
+                        additionalInfo = `제공 문서: ${data.pocDocumentCount}건`;
+                    }
+                    break;
+                case 'proposal':
+                    stageInfo = data.expectedDate ? `제안서 발송: ${data.expectedDate}` : '제안서 준비중';
+                    break;
+                case 'negotiation':
+                    stageInfo = `협상 단계: ${data.negotiationStatus || '초기 협상'}`;
+                    break;
+                case 'closed':
+                    stageInfo = data.contractDate ? `계약일: ${data.contractDate}` : '계약 완료';
+                    if (data.paymentType === 'installment' && data.installments) {
+                        additionalInfo = `납입: ${data.installments.length}회 분할`;
+                    } else {
+                        additionalInfo = '납입: 일시불';
+                    }
+                    break;
+                default:
+                    stageInfo = `예상 마감: ${data.expectedDate || '미정'}`;
+            }
+            
+            let badgesHtml = `<span class="badge badge-${data.contractType === '신규' ? 'new' : 'renewal'}">${data.contractType}</span>`;
+            
+            // 리드 단계에서 유형 뱃지 추가
+            if (data.stage === 'lead' && data.leadType) {
+                badgesHtml += ` <span class="badge badge-${data.leadType}">${data.leadType === 'inbound' ? '인바운드' : '아웃바운드'}</span>`;
+            }
+            
+            badgesHtml += ` <span class="badge badge-business">${data.productType}</span>`;
+            
+            newCard.innerHTML = `
+                <div class="deal-company">${data.company}</div>
+                <div class="deal-info">담당: ${data.manager}</div>
+                <div class="deal-info">${stageInfo}</div>
+                ${additionalInfo ? `<div class="deal-info">${additionalInfo}</div>` : ''}
+                <div class="deal-amount" ${data.stage === 'closed' ? 'style="color: #27ae60;"' : ''}>${data.amount}</div>
+                <div class="deal-badges">
+                    ${badgesHtml}
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: ${getProgressByStage(data.stage)}%; ${data.stage === 'closed' ? 'background: #27ae60;' : ''}"></div>
+                </div>
+            `;
+            
+            // 데이터 속성으로 저장
+            if (data.leadType) newCard.dataset.leadType = data.leadType;
+            if (data.demoDate) newCard.dataset.demoDate = data.demoDate;
+            if (data.pocStartDate) newCard.dataset.pocStartDate = data.pocStartDate;
+            if (data.pocEndDate) newCard.dataset.pocEndDate = data.pocEndDate;
+            if (data.pocDocumentCount) newCard.dataset.pocDocumentCount = data.pocDocumentCount;
+            if (data.proposalLink) newCard.dataset.proposalLink = data.proposalLink;
+            if (data.negotiationStatus) newCard.dataset.negotiationStatus = data.negotiationStatus;
+            if (data.contractDate) newCard.dataset.contractDate = data.contractDate;
+            if (data.paymentType) newCard.dataset.paymentType = data.paymentType;
+            if (data.installments) newCard.dataset.installments = JSON.stringify(data.installments);
+            
+            // 이벤트 리스너 추가
+            setupCardEvents(newCard);
+            
+            // 마지막 버튼 앞에 삽입
+            const addBtn = targetColumn.querySelector('.add-deal-btn');
+            targetColumn.insertBefore(newCard, addBtn);
+            
+            updateColumnCount(targetColumn);
+        }
+        
+        // 카드 업데이트
+        function updateDealCard(card, data) {
+            const targetColumn = document.querySelector(`[data-stage="${data.stage}"] .cards-container`);
+            const currentColumn = card.closest('.cards-container');
+            
+            // 카드 정보 업데이트
+            card.querySelector('.deal-company').textContent = data.company;
+            const dealInfos = card.querySelectorAll('.deal-info');
+            dealInfos[0].textContent = `담당: ${data.manager}`;
+            
+            // 단계별 정보 업데이트
+            let stageInfo = '';
+            let additionalInfo = '';
+            switch(data.stage) {
+                case 'lead':
+                    stageInfo = `예상 마감: ${data.expectedDate || '미정'}`;
+                    break;
+                case 'demo':
+                    stageInfo = data.demoDate ? `데모일: ${data.demoDate}` : '데모 예정';
+                    break;
+                case 'poc':
+                    if (data.pocStartDate && data.pocEndDate) {
+                        stageInfo = `POC 기간: ${data.pocStartDate} ~ ${data.pocEndDate}`;
+                    } else {
+                        stageInfo = 'POC 진행중';
+                    }
+                    if (data.pocDocumentCount) {
+                        additionalInfo = `제공 문서: ${data.pocDocumentCount}건`;
+                    }
+                    break;
+                case 'proposal':
+                    stageInfo = data.expectedDate ? `제안서 발송: ${data.expectedDate}` : '제안서 준비중';
+                    break;
+                case 'negotiation':
+                    stageInfo = `협상 단계: ${data.negotiationStatus || '초기 협상'}`;
+                    break;
+                case 'closed':
+                    stageInfo = data.contractDate ? `계약일: ${data.contractDate}` : '계약 완료';
+                    if (data.paymentType === 'installment' && data.installments) {
+                        additionalInfo = `납입: ${data.installments.length}회 분할`;
+                    } else {
+                        additionalInfo = '납입: 일시불';
+                    }
+                    break;
+                default:
+                    stageInfo = `예상 마감: ${data.expectedDate || '미정'}`;
+            }
+            
+            if (dealInfos[1]) {
+                dealInfos[1].textContent = stageInfo;
+            }
+            
+            // 추가 정보가 있는 경우 처리
+            if (additionalInfo) {
+                if (dealInfos[2]) {
+                    dealInfos[2].textContent = additionalInfo;
+                } else {
+                    const newInfo = document.createElement('div');
+                    newInfo.className = 'deal-info';
+                    newInfo.textContent = additionalInfo;
+                    card.insertBefore(newInfo, card.querySelector('.deal-amount'));
+                }
+            }
+            
+            const amountElement = card.querySelector('.deal-amount');
+            amountElement.textContent = data.amount;
+            if (data.stage === 'closed') {
+                amountElement.style.color = '#27ae60';
+            } else {
+                amountElement.style.color = '#3498db';
+            }
+            
+            const progressFill = card.querySelector('.progress-fill');
+            progressFill.style.width = `${getProgressByStage(data.stage)}%`;
+            if (data.stage === 'closed') {
+                progressFill.style.background = '#27ae60';
+            } else {
+                progressFill.style.background = '#3498db';
+            }
+            
+            // 뱃지 업데이트
+            const badgeContainer = card.querySelector('.deal-badges');
+            let badgesHtml = `<span class="badge badge-${data.contractType === '신규' ? 'new' : 'renewal'}">${data.contractType}</span>`;
+            
+            if (data.stage === 'lead' && data.leadType) {
+                badgesHtml += ` <span class="badge badge-${data.leadType}">${data.leadType === 'inbound' ? '인바운드' : '아웃바운드'}</span>`;
+            }
+            
+            badgesHtml += ` <span class="badge badge-business">${data.productType}</span>`;
+            badgeContainer.innerHTML = badgesHtml;
+            
+            // 데이터 속성 업데이트
+            if (data.leadType) card.dataset.leadType = data.leadType;
+            if (data.demoDate) card.dataset.demoDate = data.demoDate;
+            if (data.pocStartDate) card.dataset.pocStartDate = data.pocStartDate;
+            if (data.pocEndDate) card.dataset.pocEndDate = data.pocEndDate;
+            if (data.pocDocumentCount) card.dataset.pocDocumentCount = data.pocDocumentCount;
+            if (data.proposalLink) card.dataset.proposalLink = data.proposalLink;
+            if (data.negotiationStatus) card.dataset.negotiationStatus = data.negotiationStatus;
+            if (data.contractDate) card.dataset.contractDate = data.contractDate;
+            if (data.paymentType) card.dataset.paymentType = data.paymentType;
+            if (data.installments) card.dataset.installments = JSON.stringify(data.installments);
+            
+            // 다른 단계로 이동해야 하는 경우
+            if (targetColumn !== currentColumn) {
+                const addBtn = targetColumn.querySelector('.add-deal-btn');
+                targetColumn.insertBefore(card, addBtn);
+                updateColumnCount(currentColumn);
+                updateColumnCount(targetColumn);
+            }
+        }
+        
+        // 단계별 진행률 계산
+        function getProgressByStage(stage) {
+            const stages = {
+                'lead': 16.7,
+                'demo': 33.3,
+                'poc': 50,
+                'proposal': 66.7,
+                'negotiation': 83.3,
+                'closed': 100
+            };
+            return stages[stage] || 0;
+        }
+        
+        // 컬럼 카운트 업데이트
+        function updateColumnCount(container) {
+            const column = container.closest('.pipeline-column');
+            const count = container.querySelectorAll('.deal-card').length;
+            column.querySelector('.column-count').textContent = count;
+        }
+        
+        // 크게보기 모달 열기
+        function openLargeView(stage) {
+            const column = document.querySelector(`[data-stage="${stage}"]`);
+            const title = column.querySelector('.column-title').textContent;
+            const cards = column.querySelectorAll('.deal-card');
+            
+            document.getElementById('largeViewTitle').textContent = `${title} - 전체 보기 (${cards.length}건)`;
+            const grid = document.getElementById('largeViewGrid');
+            grid.innerHTML = '';
+            
+            // 카드 복사해서 표시
+            cards.forEach(card => {
+                const clonedCard = card.cloneNode(true);
+                clonedCard.draggable = false;
+                clonedCard.style.cursor = 'pointer';
+                grid.appendChild(clonedCard);
+            });
+            
+            document.getElementById('largeViewModal').classList.add('active');
+        }
+        
+        // 크게보기 모달 닫기
+        function closeLargeViewModal() {
+            document.getElementById('largeViewModal').classList.remove('active');
+        }
+        
+        // 카드에 이벤트 리스너 설정
+        function setupCardEvents(card) {
+            // 드래그 시작
+            card.addEventListener('dragstart', function(e) {
+                draggedCard = this;
+                sourceColumn = this.closest('.cards-container');
+                this.classList.add('dragging');
+                e.dataTransfer.effectAllowed = 'move';
+            });
+            
+            // 드래그 끝
+            card.addEventListener('dragend', function(e) {
+                this.classList.remove('dragging');
+                draggedCard = null;
+                sourceColumn = null;
+            });
+            
+            // 클릭 이벤트
+            card.addEventListener('click', function(e) {
+                if (!e.target.closest('.add-deal-btn')) {
+                    openEditDealModal(this);
+                }
+            });
+        }
+        
+        // 단계별 추가 필드 표시/숨김
+        function updateStageFields() {
+            const stage = document.getElementById('stage').value;
+            
+            // 모든 추가 필드 숨김
+            document.getElementById('leadTypeGroup').style.display = 'none';
+            document.getElementById('demoDateGroup').style.display = 'none';
+            document.getElementById('pocDateGroup').style.display = 'none';
+            document.getElementById('pocDocumentGroup').style.display = 'none';
+            document.getElementById('proposalLinkGroup').style.display = 'none';
+            document.getElementById('negotiationStatusGroup').style.display = 'none';
+            document.getElementById('contractDateGroup').style.display = 'none';
+            document.getElementById('contractDocumentGroup').style.display = 'none';
+            document.getElementById('paymentTypeGroup').style.display = 'none';
+            document.getElementById('installmentFields').style.display = 'none';
+            
+            // 단계에 따라 필요한 필드만 표시
+            switch(stage) {
+                case 'lead':
+                    document.getElementById('leadTypeGroup').style.display = 'block';
+                    break;
+                case 'demo':
+                    document.getElementById('demoDateGroup').style.display = 'block';
+                    break;
+                case 'poc':
+                    document.getElementById('pocDateGroup').style.display = 'grid';
+                    document.getElementById('pocDocumentGroup').style.display = 'block';
+                    break;
+                case 'proposal':
+                    document.getElementById('proposalLinkGroup').style.display = 'block';
+                    break;
+                case 'negotiation':
+                    document.getElementById('negotiationStatusGroup').style.display = 'block';
+                    break;
+                case 'closed':
+                    document.getElementById('contractDateGroup').style.display = 'block';
+                    document.getElementById('contractDocumentGroup').style.display = 'block';
+                    document.getElementById('paymentTypeGroup').style.display = 'block';
+                    updatePaymentFields();
+                    break;
+            }
+        }
+        
+        // 납입형태 필드 업데이트
+        function updatePaymentFields() {
+            const paymentType = document.getElementById('paymentType').value;
+            const installmentFields = document.getElementById('installmentFields');
+            
+            if (paymentType === 'installment') {
+                installmentFields.style.display = 'block';
+            } else {
+                installmentFields.style.display = 'none';
+            }
+        }
+        
+        // 분할납부 행 추가
+        function addInstallment() {
+            const installmentList = document.getElementById('installmentList');
+            const newRow = document.createElement('div');
+            newRow.className = 'installment-row';
+            newRow.innerHTML = `
+                <input type="date" class="form-control" placeholder="납부일">
+                <input type="text" class="form-control" placeholder="납부금액 (예: ₩50M)">
+                <button type="button" class="btn-remove-installment" onclick="removeInstallment(this)">삭제</button>
+            `;
+            installmentList.appendChild(newRow);
+        }
+        
+        // 분할납부 행 삭제
+        function removeInstallment(button) {
+            const row = button.closest('.installment-row');
+            const installmentList = document.getElementById('installmentList');
+            
+            // 최소 1개는 유지
+            if (installmentList.querySelectorAll('.installment-row').length > 1) {
+                row.remove();
+            }
+        }
+        
+        // 컨테이너에 드롭 이벤트 설정
+        function setupContainerEvents(container) {
+            // 드래그 오버
+            container.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.classList.add('drag-over');
+            });
+            
+            // 드래그 나감
+            container.addEventListener('dragleave', function(e) {
+                if (!this.contains(e.relatedTarget)) {
+                    this.classList.remove('drag-over');
+                }
+            });
+            
+            // 드롭
+            container.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.classList.remove('drag-over');
+                
+                if (draggedCard && this !== sourceColumn) {
+                    const newStage = this.closest('.pipeline-column').dataset.stage;
+                    openEditDealModal(draggedCard, newStage);
+                }
+            });
+        }
+        
+        // 초기화
+        document.addEventListener('DOMContentLoaded', function() {
+            // 모든 카드에 이벤트 리스너 추가
+            const cards = document.querySelectorAll('.deal-card');
+            cards.forEach(card => {
+                card.draggable = true;
+                setupCardEvents(card);
+            });
+            
+            // 모든 컨테이너에 드롭 이벤트 추가
+            const containers = document.querySelectorAll('.cards-container');
+            containers.forEach(container => {
+                setupContainerEvents(container);
+            });
+            
+            // 새 영업 건 추가 버튼들
+            const addBtns = document.querySelectorAll('.add-deal-btn');
+            addBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const stage = this.closest('.pipeline-column').dataset.stage;
+                    openNewDealModal(stage);
+                });
+            });
+            
+            // 헤더의 새 영업 건 버튼
+            const headerBtn = document.querySelector('.header .btn-primary');
+            if (headerBtn) {
+                headerBtn.addEventListener('click', function() {
+                    openNewDealModal();
+                });
+            }
+        });
+    </script>
+
+    <!-- CRM Unified JS -->
+    <script src="crm_assets/js/common.js"></script>
+    <script>window.CRM && window.CRM.initSidebar && window.CRM.initSidebar();</script>
+    
+</body>
+</html>

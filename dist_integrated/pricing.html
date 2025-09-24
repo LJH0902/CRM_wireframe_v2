@@ -1,0 +1,2214 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>계약관리</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+        
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+        
+                /* Enhanced Sidebar */
+        .sidebar {
+            width: 260px;
+            background: #2c3e50;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            background: #1a252f;
+            border-bottom: 1px solid #34495e;
+        }
+        
+        .sidebar-nav {
+            flex: 1;
+            padding: 10px 0;
+        }
+        
+        /* Menu Group */
+        .menu-group {
+            border-bottom: 1px solid #34495e;
+        }
+        
+        .menu-group:last-child {
+            border-bottom: none;
+        }
+        
+        .menu-header {
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            font-size: 15px;
+        }
+        
+        .menu-header:hover {
+            background: #34495e;
+        }
+        
+        .menu-header.active {
+            background: #34495e;
+            color: #3498db;
+        }
+        
+        .menu-arrow {
+            transition: transform 0.3s;
+            font-size: 12px;
+        }
+        
+        .menu-header.active .menu-arrow {
+            transform: rotate(180deg);
+        }
+        
+        /* Submenu */
+        .submenu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            background: #253443;
+        }
+        
+        .menu-group.expanded .submenu {
+            max-height: 500px;
+            transition: max-height 0.3s ease-in;
+        }
+        
+        .submenu-item {
+            padding: 10px 20px 10px 40px;
+            display: block;
+            color: #bdc3c7;
+            text-decoration: none;
+            transition: all 0.3s;
+            font-size: 14px;
+            border-left: 3px solid transparent;
+        }
+        
+        .submenu-item:hover {
+            background: #1a252f;
+            color: #ecf0f1;
+            border-left-color: #3498db;
+        }
+        
+        .submenu-item.active {
+            background: #1a252f;
+            color: #3498db;
+            border-left-color: #e74c3c;
+        }
+        
+        .sidebar {
+            width: 240px;
+            background: #2c3e50;
+            color: white;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            background: #1a252f;
+            border-bottom: 1px solid #34495e;
+        }
+        
+        .sidebar-nav {
+            flex: 1;
+            padding: 20px 0;
+        }
+        
+        .nav-item {
+            padding: 12px 20px;
+            display: block;
+            color: #ecf0f1;
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+        
+        .nav-item:hover {
+            background: #34495e;
+            border-left-color: #3498db;
+        }
+        
+        .nav-item.active {
+            background: #34495e;
+            border-left-color: #e74c3c;
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+        }
+        
+        /* Search and Filter Section */
+        .search-filter-section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .search-row {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .filter-row {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .filter-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .filter-item label {
+            font-size: 14px;
+            color: #666;
+            white-space: nowrap;
+        }
+        
+        .filter-item select,
+        .filter-item input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            min-width: 150px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+        
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #229954;
+        }
+        
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+        
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+        
+        .btn-info:hover {
+            background: #138496;
+        }
+        
+        /* Table Section */
+        .table-section {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .table-header {
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .table-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .table-info {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        thead {
+            background: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        th {
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #495057;
+            font-size: 14px;
+        }
+        
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #dee2e6;
+            font-size: 14px;
+        }
+        
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .status-진행중 {
+            background: #cce5ff;
+            color: #004085;
+        }
+        
+        .status-완료 {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-만료 {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .status-대기 {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .contract-type-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .type-구매 {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+        
+        .type-판매 {
+            background: #f3e5f5;
+            color: #6a1b9a;
+        }
+        
+        .type-유지보수 {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .type-라이선스 {
+            background: #fff9e6;
+            color: #f57f17;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        
+        .btn-edit {
+            background: #f39c12;
+            color: white;
+        }
+        
+        .btn-edit:hover {
+            background: #e67e22;
+        }
+        
+        .btn-delete {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-delete:hover {
+            background: #c0392b;
+        }
+        
+        .btn-view {
+            background: #9b59b6;
+            color: white;
+        }
+        
+        .btn-view:hover {
+            background: #8e44ad;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #dee2e6;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        /* Amount Display */
+        .amount {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+            padding: 20px;
+        }
+        
+        .page-btn {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            background: white;
+            color: #333;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .page-btn:hover {
+            background: #f8f9fa;
+        }
+        
+        .page-btn.active {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+        
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* File Upload */
+        .file-upload {
+            border: 2px dashed #ddd;
+            padding: 20px;
+            text-align: center;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .file-upload:hover {
+            border-color: #3498db;
+            background: #f8f9fa;
+        }
+        
+        .file-list {
+            margin-top: 10px;
+        }
+        
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            margin-bottom: 5px;
+        }
+        
+        .file-item .remove {
+            color: #e74c3c;
+            cursor: pointer;
+        }
+    </style>
+
+    <!-- CRM Unified Assets -->
+    <link rel="stylesheet" href="crm_assets/css/layout.css">
+    <link rel="stylesheet" href="crm_assets/css/components.css">
+    <link rel="stylesheet" href="crm_assets/css/theme-creatio.css">
+    
+</head>
+<body>
+    <div class="container">
+                <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>eformsign CRM</h2>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <!-- 1. 고객관리 -->
+                <div class="nav-group expanded">
+                    <div class="nav-group-header" onclick="toggleNavGroup(this)">
+                        <span class="icon">👥</span>
+                        <span class="nav-group-title">고객관리</span>
+                        <span class="arrow">▶</span>
+                    </div>
+                    <div class="nav-submenu">
+                        <a href="company.html" class="nav-subitem active">회사관리</a>
+                        <a href="company-group.html" class="nav-subitem">회사그룹관리</a>
+                    </div>
+                </div>
+                
+                <!-- 2. 영업관리 -->
+                <div class="nav-group">
+                    <div class="nav-group-header" onclick="toggleNavGroup(this)">
+                        <span class="icon">💼</span>
+                        <span class="nav-group-title">영업관리</span>
+                        <span class="arrow">▶</span>
+                    </div>
+                    <div class="nav-submenu">
+                        <a href="inbound.html" class="nav-subitem">인바운드</a>
+                        <a href="outbound.html" class="nav-subitem">아웃바운드</a>
+                        <a href="sales-status.html" class="nav-subitem">영업현황</a>
+                    </div>
+                </div>
+                
+                <!-- 3. 사업관리 -->
+                <div class="nav-group">
+                    <div class="nav-group-header" onclick="toggleNavGroup(this)">
+                        <span class="icon">📊</span>
+                        <span class="nav-group-title">사업관리</span>
+                        <span class="arrow">▶</span>
+                    </div>
+                    <div class="nav-submenu">
+                        <a href="overview.html" class="nav-subitem">종합현황관리</a>
+                        <a href="pricing.html" class="nav-subitem">요금제관리</a>
+                        <a href="performance.html" class="nav-subitem">실적관리</a>
+                        <a href="campaign.html" class="nav-subitem">캠페인 관리</a>
+                        <a href="channel.html" class="nav-subitem">채널 관리</a>
+                    </div>
+                </div>
+                
+                <!-- 4. 기술지원관리 -->
+                <div class="nav-group">
+                    <div class="nav-group-header" onclick="toggleNavGroup(this)">
+                        <span class="icon">📊</span>
+                        <span class="nav-group-title">기술지원관리</span>
+                        <span class="arrow">▶</span>
+                    </div>
+                    <div class="nav-submenu">
+                        <a href="voc.html" class="nav-subitem">VoC 관리</a>
+                    </div>
+                </div>
+                
+                <!-- 통계 및 분석 -->
+                <div class="nav-group">
+                    <div class="nav-group-header" onclick="toggleNavGroup(this)">
+                        <span class="icon">📈</span>
+                        <span class="nav-group-title">통계 및 분석</span>
+                        <span class="arrow">▶</span>
+                    </div>
+                    <div class="nav-submenu">
+                        <a href="index.html" class="nav-subitem">매출 현황</a>
+                    </div>
+                </div>
+                
+                <!-- 6. 마이페이지 -->
+                <div class="nav-group">
+                    <div class="nav-group-header" onclick="toggleNavGroup(this)">
+                        <span class="icon">📊</span>
+                        <span class="nav-group-title">마이페이지</span>
+                        <span class="arrow">▶</span>
+                    </div>
+                    <div class="nav-submenu">
+                        <a href="mypage.html" class="nav-subitem">마이페이지</a>
+                    </div>
+                </div>
+            </nav>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <h1>계약관리</h1>
+                <div>
+                    <span id="currentUser">홍길동</span>
+                </div>
+            </div>
+            
+            <div class="content">
+                <!-- Search and Filter Section -->
+                <div class="search-filter-section">
+                    <div class="search-row">
+                        <select class="search-filter-select" id="searchFilter" style="padding: 10px 15px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; min-width: 140px;">
+                            <option value="companyName">회사명</option>
+                            <option value="groupName">회사그룹명</option>
+                            <option value="companyId">회사ID</option>
+                            <option value="contractorName">계약자이름</option>
+                            <option value="contractorEmail">계약자메일</option>
+                            <option value="country">국가</option>
+                            <option value="documentUsage">문서사용량</option>
+                            <option value="creditUsage">크레딧사용량</option>
+                        </select>
+                        <input type="text" class="search-input" id="searchInput" placeholder="검색어를 입력하세요" style="flex: 1;">
+                        <button class="btn btn-primary" onclick="searchContracts()">검색</button>
+                        <button class="btn btn-success" onclick="openAddModal()">신규 계약 등록</button>
+                        <button class="btn btn-info" onclick="exportContracts()">엑셀 다운로드</button>
+                    </div>
+                    <div class="filter-row">
+                        <div class="filter-item">
+                            <label>계약구분</label>
+                            <select id="divisionFilter">
+                                <option value="">전체</option>
+                                <option value="신규">신규</option>
+                                <option value="갱신">갱신</option>
+                            </select>
+                        </div>
+                        <div class="filter-item">
+                            <label>계약상태</label>
+                            <select id="statusFilter">
+                                <option value="">전체</option>
+                                <option value="분할 납부">분할 납부</option>
+                                <option value="계약완료">계약완료</option>
+                            </select>
+                        </div>
+                        <div class="filter-item">
+                            <label>계약일</label>
+                            <input type="date" id="startDate">
+                            <span>~</span>
+                            <input type="date" id="endDate">
+                        </div>
+                        <div class="filter-item">
+                            <label>국가</label>
+                            <select id="countryFilter">
+                                <option value="">전체</option>
+                                <option value="한국">한국</option>
+                                <option value="미국">미국</option>
+                                <option value="일본">일본</option>
+                                <option value="중국">중국</option>
+                                <option value="독일">독일</option>
+                            </select>
+                        </div>
+                        <div class="filter-item">
+                            <label>영업담당자</label>
+                            <select id="salesManagerFilter">
+                                <option value="">전체</option>
+                                <option value="김영희">김영희</option>
+                                <option value="박민수">박민수</option>
+                                <option value="이정희">이정희</option>
+                                <option value="정현우">정현우</option>
+                                <option value="김민준">김민준</option>
+                            </select>
+                        </div>
+                        <div class="filter-item">
+                            <label>문서사용량(%)</label>
+                            <div style="display: flex; gap: 5px; align-items: center;">
+                                <input type="number" id="docUsageMin" placeholder="최소" style="width: 70px; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;" min="0" max="100">
+                                <span>~</span>
+                                <input type="number" id="docUsageMax" placeholder="최대" style="width: 70px; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;" min="0" max="100">
+                            </div>
+                        </div>
+                        <div class="filter-item">
+                            <label>크레딧사용량(%)</label>
+                            <div style="display: flex; gap: 5px; align-items: center;">
+                                <input type="number" id="creditUsageMin" placeholder="최소" style="width: 70px; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;" min="0" max="100">
+                                <span>~</span>
+                                <input type="number" id="creditUsageMax" placeholder="최대" style="width: 70px; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;" min="0" max="100">
+                            </div>
+                        </div>
+                        <button class="btn btn-secondary" onclick="resetFilters()">초기화</button>
+                    </div>
+                </div>
+                
+                <!-- Table Section -->
+                <div class="table-section">
+                    <div class="table-header">
+                        <span class="table-title">계약 목록</span>
+                        <span class="table-info">
+                            총 <span id="totalCount">0</span>개 | 
+                            총 계약금액: <span id="totalAmount">0</span>원
+                        </span>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">No.</th>
+                                <th style="width: 100px;">회사명</th>
+                                <th style="width: 100px;">회사그룹명</th>
+                                <th style="width: 70px;">계약구분</th>
+                                <th style="width: 80px;">계약상태</th>
+                                <th style="width: 60px;">국가</th>
+                                <th style="width: 80px;">영업담당자</th>
+                                <th style="width: 140px;">계약기간</th>
+                                <th style="width: 90px;">계약금액</th>
+                                <th style="width: 70px;">계약건수</th>
+                                <th style="width: 70px;">잔여건수</th>
+                                <th style="width: 90px;">문서사용량</th>
+                                <th style="width: 90px;">계약 크레디트</th>
+                                <th style="width: 90px;">잔여 크레디트</th>
+                                <th style="width: 100px;">크레디트 사용량</th>
+                            </tr>
+                        </thead>
+                        <tbody id="contractTableBody">
+                            <!-- 동적으로 추가됨 -->
+                        </tbody>
+                    </table>
+                    
+                    <!-- Pagination -->
+                    <div class="pagination" id="pagination">
+                        <!-- 동적으로 추가됨 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add/Edit Contract Modal -->
+    <div class="modal" id="contractModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">계약 등록</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="contractForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">계약번호 *</label>
+                            <input type="text" class="form-control" id="contractNumber" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">계약구분 *</label>
+                            <select class="form-control" id="contractDivision" required>
+                                <option value="">선택하세요</option>
+                                <option value="신규">신규</option>
+                                <option value="갱신">갱신</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">계약명 *</label>
+                        <input type="text" class="form-control" id="contractName" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">고객사 *</label>
+                            <select class="form-control" id="companyId" required onchange="updateGroupName()">
+                                <option value="">선택하세요</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">그룹명</label>
+                            <input type="text" class="form-control" id="groupName" readonly>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">계약자이름 *</label>
+                            <input type="text" class="form-control" id="contractorName" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">계약자메일 *</label>
+                            <input type="email" class="form-control" id="contractorEmail" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">영업담당자 *</label>
+                            <select class="form-control" id="salesManager" required>
+                                <option value="">선택하세요</option>
+                                <option value="김영희">김영희</option>
+                                <option value="박민수">박민수</option>
+                                <option value="이정희">이정희</option>
+                                <option value="정현우">정현우</option>
+                                <option value="김민준">김민준</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">국가 *</label>
+                            <select class="form-control" id="country" required>
+                                <option value="">선택하세요</option>
+                                <option value="한국">한국</option>
+                                <option value="미국">미국</option>
+                                <option value="일본">일본</option>
+                                <option value="중국">중국</option>
+                                <option value="독일">독일</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">계약상태 *</label>
+                            <select class="form-control" id="contractStatus" required>
+                                <option value="">선택하세요</option>
+                                <option value="분할 납부">분할 납부</option>
+                                <option value="계약완료">계약완료</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">계약금액 *</label>
+                            <input type="number" class="form-control" id="amount" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">계약시작일 *</label>
+                            <input type="date" class="form-control" id="contractStartDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">계약종료일 *</label>
+                            <input type="date" class="form-control" id="contractEndDate" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">계약건수 *</label>
+                            <input type="number" class="form-control" id="totalContracts" required min="1" onchange="updateRemainingContracts()">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">잔여건수 *</label>
+                            <input type="number" class="form-control" id="remainingContracts" required min="0">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">문서 사용량(%) *</label>
+                            <input type="number" class="form-control" id="documentUsage" required min="0" max="100">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">크레디트 사용량(%) *</label>
+                            <input type="number" class="form-control" id="creditUsage" required min="0" max="100">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">계약 크레디트 *</label>
+                            <input type="number" class="form-control" id="contractCredit" required min="0" onchange="updateRemainingCredit()">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">잔여 크레디트 *</label>
+                            <input type="number" class="form-control" id="remainingCredit" required min="0">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">부가세</label>
+                            <select class="form-control" id="vatType">
+                                <option value="별도">별도</option>
+                                <option value="포함">포함</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">결제조건</label>
+                            <input type="text" class="form-control" id="paymentTerms" placeholder="예: 계약 후 30일 이내">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">계약내용</label>
+                        <textarea class="form-control" id="contractContent" rows="4"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">첨부파일</label>
+                        <div class="file-upload" onclick="document.getElementById('fileInput').click()">
+                            <input type="file" id="fileInput" style="display: none;" multiple onchange="handleFileSelect(event)">
+                            <div>파일을 선택하거나 여기에 드래그하세요</div>
+                        </div>
+                        <div class="file-list" id="fileList"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">비고</label>
+                        <textarea class="form-control" id="notes" rows="2"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">취소</button>
+                <button class="btn btn-primary" onclick="saveContract()">저장</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- View Contract Modal -->
+    <div class="modal" id="viewModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">계약 상세정보</h3>
+                <button class="modal-close" onclick="closeViewModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="viewModalBody">
+                <!-- 동적으로 추가됨 -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-edit" onclick="editContractFromView($contract.id)">수정</button>
+                <button class="btn btn-secondary" onclick="closeViewModal()">닫기</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 데이터
+        let contracts = [];
+        let companies = [];
+        let currentPage = 1;
+        let itemsPerPage = 10;
+        let editingId = null;
+        let selectedFiles = [];
+        
+        // 초기화
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            loadSampleData(); // 강제로 샘플 데이터 로드
+            renderContracts();
+            
+            // 매출 페이지에서 리다이렉션된 경우 처리
+            const viewMode = localStorage.getItem('viewMode');
+            const selectedCompanyId = localStorage.getItem('selectedCompanyId');
+            const selectedCompanyName = localStorage.getItem('selectedCompanyName');
+            
+            if (viewMode === 'contract-detail' && selectedCompanyId) {
+                // 해당 회사의 계약 찾기 (LG전자의 경우 companyId = 2)
+                setTimeout(() => {
+                    const companyContracts = contracts.filter(c => c.companyId === parseInt(selectedCompanyId));
+                    if (companyContracts.length > 0) {
+                        // 가장 최근 계약 표시
+                        const latestContract = companyContracts.sort((a, b) => 
+                            new Date(b.contractDate) - new Date(a.contractDate)
+                        )[0];
+                        viewContract(latestContract.id);
+                    } else {
+                        // 계약이 없으면 새 계약 생성 제안
+                        alert(`${selectedCompanyName}의 계약 정보가 없습니다. 새 계약을 등록하시겠습니까?`);
+                        openAddModalForCompany(parseInt(selectedCompanyId), selectedCompanyName);
+                    }
+                }, 500);
+                
+                // localStorage 정리
+                localStorage.removeItem('viewMode');
+                localStorage.removeItem('selectedCompanyId');
+                localStorage.removeItem('selectedCompanyName');
+            }
+        });
+        
+        // 데이터 로드
+        function loadData() {
+            // 회사 데이터 로드
+            const savedCompanies = localStorage.getItem('companies');
+            if (savedCompanies) {
+                companies = JSON.parse(savedCompanies);
+            }
+            
+            // 계약 데이터 로드
+            const savedContracts = localStorage.getItem('contracts');
+            if (savedContracts) {
+                contracts = JSON.parse(savedContracts);
+            } else {
+                // 샘플 데이터
+                contracts = [
+                    {
+                        id: 1,
+                        contractNumber: 'CNT-2024-001',
+                        contractName: 'Prepaid-Enterprise 서비스 계약',
+                        contractDivision: '신규',  // 계약구분
+                        contractStatus: '분할 납부',  // 계약상태
+                        country: '한국',  // 국가
+                        salesManager: '김영희',  // 영업담당자
+                        companyId: 1,
+                        companyName: '삼성전자',
+                        groupName: '삼성그룹',
+                        contractStartDate: '2024-01-15',
+                        contractEndDate: '2024-12-31',
+                        totalContracts: 10,  // 계약건수
+                        remainingContracts: 7,  // 잔여건수
+                        documentUsage: 30,  // 문서 사용량(%) - 이제 자동 계산됨
+                        contractCredit: 1000,  // 계약 크레딧
+                        remainingCredit: 700,  // 잔여 크레딧
+                        creditUsage: 30,  // 크레딧 사용량(%)
+                        contractorName: '김철수',  // 계약자이름
+                        contractorEmail: 'kim.cs@samsung.com',  // 계약자메일
+                        amount: 150000000,
+                        vatType: '별도',
+                        contractContent: 'Prepaid-Enterprise 요금제 연간 계약\n- 무제한 사용자\n- 프리미엄 지원\n- 전용 서버 제공',
+                        paymentTerms: '분기별 분할 납부',
+                        files: [],
+                        notes: '',
+                        relatedCompanies: ['삼성전자', '삼성물산']  // 그룹 내 관련 회사들
+                    },
+                    {
+                        id: 2,
+                        contractNumber: 'CNT-2024-002',
+                        contractName: 'Prepaid-Enterprise 서비스 계약',
+                        contractDivision: '갱신',  // 계약구분
+                        contractStatus: '계약완료',  // 계약상태
+                        country: '한국',  // 국가
+                        salesManager: '박민수',  // 영업담당자
+                        companyId: 2,
+                        companyName: 'LG전자',
+                        groupName: 'LG그룹',
+                        contractStartDate: '2024-06-14',
+                        contractEndDate: '2025-06-13',
+                        totalContracts: 12,  // 계약건수
+                        remainingContracts: 10,  // 잔여건수  (2건 사용 = 17%)
+                        documentUsage: 17,  // 문서 사용량(%) - 이제 자동 계산됨
+                        contractCredit: 500,  // 계약 크레딧
+                        remainingCredit: 415,  // 잔여 크레딧
+                        creditUsage: 17,  // 크레딧 사용량(%)
+                        contractorName: '이영희',  // 계약자이름
+                        contractorEmail: 'lee.yh@lg.com',  // 계약자메일
+                        amount: 85000000,
+                        vatType: '별도',
+                        contractContent: 'Prepaid-Enterprise 요금제 연간 계약\n- 무제한 사용자\n- 프리미엄 지원\n- 전용 서버 제공',
+                        paymentTerms: '일시불',
+                        files: [],
+                        notes: '갱신 계약, 충전 건수: 2'
+                    },
+                    {
+                        id: 3,
+                        contractNumber: 'CNT-2024-003',
+                        contractName: '소프트웨어 라이선스',
+                        contractDivision: '신규',
+                        contractStatus: '계약완료',
+                        country: '미국',  // 국가
+                        salesManager: '이정희',
+                        companyId: 3,
+                        companyName: '네이버',
+                        groupName: '-',
+                        contractStartDate: '2024-03-01',
+                        contractEndDate: '2025-02-28',
+                        totalContracts: 5,
+                        remainingContracts: 5,  // 0건 사용 = 0%
+                        documentUsage: 0,  // 자동 계산됨
+                        contractCredit: 200,  // 계약 크레딧
+                        remainingCredit: 200,  // 잔여 크레딧
+                        creditUsage: 0,  // 크레딧 사용량(%)
+                        contractorName: '박지민',  // 계약자이름
+                        contractorEmail: 'park.jm@naver.com',  // 계약자메일
+                        amount: 30000000,
+                        vatType: '별도',
+                        contractContent: 'MS Office 365 라이선스',
+                        paymentTerms: '연간 선불',
+                        files: [],
+                        notes: ''
+                    },
+                    {
+                        id: 4,
+                        contractNumber: 'CNT-2024-004',
+                        contractName: '유지보수 계약',
+                        contractDivision: '갱신',
+                        contractStatus: '분할 납부',
+                        country: '일본',  // 국가
+                        salesManager: '정현우',
+                        companyId: 4,
+                        companyName: '카카오',
+                        groupName: '-',
+                        contractStartDate: '2024-01-01',
+                        contractEndDate: '2024-12-31',
+                        totalContracts: 8,
+                        remainingContracts: 3,  // 5건 사용 = 63%
+                        documentUsage: 63,  // 자동 계산됨
+                        contractCredit: 300,  // 계약 크레딧
+                        remainingCredit: 111,  // 잔여 크레딧
+                        creditUsage: 63,  // 크레딧 사용량(%)
+                        contractorName: '최수진',  // 계약자이름
+                        contractorEmail: 'choi.sj@kakao.com',  // 계약자메일
+                        amount: 24000000,
+                        vatType: '별도',
+                        contractContent: '시스템 유지보수 및 기술지원',
+                        paymentTerms: '분기별 정산',
+                        files: [],
+                        notes: ''
+                    },
+                    {
+                        id: 5,
+                        contractNumber: 'CNT-2023-010',
+                        contractName: '하드웨어 구매계약',
+                        contractDivision: '신규',
+                        contractStatus: '계약완료',
+                        country: '독일',  // 국가
+                        salesManager: '김민준',
+                        companyId: 5,
+                        companyName: '쿠팡',
+                        groupName: '-',
+                        contractStartDate: '2023-12-01',
+                        contractEndDate: '2023-12-31',
+                        totalContracts: 1,
+                        remainingContracts: 0,  // 1건 사용 = 100%
+                        documentUsage: 100,  // 자동 계산됨
+                        contractCredit: 100,  // 계약 크레딧
+                        remainingCredit: 0,  // 잔여 크레딧
+                        creditUsage: 100,  // 크레딧 사용량(%)
+                        contractorName: '정민호',  // 계약자이름
+                        contractorEmail: 'jung.mh@coupang.com',  // 계약자메일
+                        amount: 80000000,
+                        vatType: '포함',
+                        contractContent: '서버 및 네트워크 장비 구매',
+                        paymentTerms: '납품 후 30일',
+                        files: [],
+                        notes: '납품 완료'
+                    }
+                ];
+                saveContracts();
+            }
+            
+            updateCompanySelect();
+        }
+        
+        // 로컬스토리지에 저장
+        function saveContracts() {
+            localStorage.setItem('contracts', JSON.stringify(contracts));
+        }
+        
+        // 계약 목록 렌더링
+        function renderContracts() {
+            const filtered = filterContracts();
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const pageData = filtered.slice(start, end);
+            
+            const tbody = document.getElementById('contractTableBody');
+            tbody.innerHTML = '';
+            
+            let totalAmount = 0;
+            
+            pageData.forEach((contract, index) => {
+                totalAmount += contract.amount;
+                const globalIndex = start + index + 1;
+                
+                // 계약구분 배지 색상
+                const divisionBadgeClass = contract.contractDivision === '신규' ? 'type-구매' : 'type-판매';
+                
+                // 계약상태 배지 색상
+                const statusBadgeClass = contract.contractStatus === '계약완료' ? 'status-완료' : 'status-진행중';
+                
+                // 문서 사용량 계산 (계약건수 대비 사용건수)
+                const usedContracts = contract.totalContracts - contract.remainingContracts;
+                const documentUsagePercent = contract.totalContracts > 0 ? Math.round((usedContracts / contract.totalContracts) * 100) : 0;
+                
+                // 문서 사용량 색상
+                let usageColor = '#28a745';  // 녹색
+                if (documentUsagePercent >= 70) {
+                    usageColor = '#dc3545';  // 빨간색
+                } else if (documentUsagePercent >= 50) {
+                    usageColor = '#ffc107';  // 노란색
+                }
+                
+                // 크레디트 사용량 색상
+                const creditUsage = contract.creditUsage || 0;
+                let creditColor = '#28a745';
+                if (creditUsage >= 70) {
+                    creditColor = '#dc3545';
+                } else if (creditUsage >= 50) {
+                    creditColor = '#ffc107';
+                }
+                
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="text-align: center; font-size: 13px;">${globalIndex}</td>
+                    <td>
+                        <a href="#" 
+                           onclick="viewContract(${contract.id}); return false;"
+                           style="cursor: pointer; color: #3498db; text-decoration: none; font-weight: 600; font-size: 13px;"
+                           onmouseover="this.style.textDecoration='underline'"
+                           onmouseout="this.style.textDecoration='none'">
+                            ${contract.companyName}
+                        </a>
+                    </td>
+                    <td style="font-size: 12px;">${contract.groupName || '-'}</td>
+                    <td>
+                        <span class="contract-type-badge ${divisionBadgeClass}" style="font-size: 11px;">
+                            ${contract.contractDivision}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="status-badge ${statusBadgeClass}" style="font-size: 11px;">
+                            ${contract.contractStatus}
+                        </span>
+                    </td>
+                    <td style="text-align: center; font-size: 12px;">${contract.country || '한국'}</td>
+                    <td style="font-size: 12px;">${contract.salesManager}</td>
+                    <td style="font-size: 11px;">
+                        ${contract.contractStartDate} ~ ${contract.contractEndDate}
+                    </td>
+                    <td style="text-align: right; font-size: 12px;">
+                        ${formatAmount(contract.amount)}원
+                    </td>
+                    <td style="text-align: center; font-size: 12px;">
+                        <strong>${contract.totalContracts}</strong>
+                    </td>
+                    <td style="text-align: center; font-size: 12px;">
+                        <span style="color: ${contract.remainingContracts > 0 ? '#007bff' : '#6c757d'};">
+                            ${contract.remainingContracts}
+                        </span>
+                    </td>
+                    <td style="text-align: center; font-size: 12px;">
+                        <span style="font-weight: 600; color: ${usageColor};">
+                            ${documentUsagePercent}%
+                        </span>
+                    </td>
+                    <td style="text-align: center; font-size: 12px;">
+                        <strong>${contract.contractCredit || 0}</strong>
+                    </td>
+                    <td style="text-align: center; font-size: 12px;">
+                        <span style="color: ${(contract.remainingCredit || 0) > 0 ? '#28a745' : '#6c757d'};">
+                            ${contract.remainingCredit || 0}
+                        </span>
+                    </td>
+                    <td style="text-align: center; font-size: 12px;">
+                        <span style="font-weight: 600; color: ${creditColor};">
+                            ${creditUsage}%
+                        </span>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            
+            // 전체 합계 계산
+            const allFilteredAmount = filtered.reduce((sum, contract) => sum + contract.amount, 0);
+            
+            document.getElementById('totalCount').textContent = filtered.length;
+            document.getElementById('totalAmount').textContent = formatAmount(allFilteredAmount);
+            renderPagination(filtered.length);
+        }
+        
+        // 금액 포맷
+        function formatAmount(amount) {
+            return amount.toLocaleString('ko-KR');
+        }
+        
+        // 필터링
+        function filterContracts() {
+            let filtered = [...contracts];
+            
+            // 검색어 필터 (드롭다운 선택에 따라)
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const searchFilter = document.getElementById('searchFilter').value;
+            
+            if (searchTerm) {
+                filtered = filtered.filter(contract => {
+                    switch(searchFilter) {
+                        case 'companyName':
+                            return contract.companyName.toLowerCase().includes(searchTerm);
+                        case 'groupName':
+                            return contract.groupName.toLowerCase().includes(searchTerm);
+                        case 'companyId':
+                            return contract.companyId.toString().includes(searchTerm);
+                        case 'contractorName':
+                            return (contract.contractorName || '').toLowerCase().includes(searchTerm);
+                        case 'contractorEmail':
+                            return (contract.contractorEmail || '').toLowerCase().includes(searchTerm);
+                        case 'country':
+                            return (contract.country || '한국').toLowerCase().includes(searchTerm);
+                        case 'documentUsage':
+                            const usedContracts = contract.totalContracts - contract.remainingContracts;
+                            const docUsagePercent = contract.totalContracts > 0 ? Math.round((usedContracts / contract.totalContracts) * 100) : 0;
+                            return docUsagePercent.toString().includes(searchTerm);
+                        case 'creditUsage':
+                            return (contract.creditUsage || 0).toString().includes(searchTerm);
+                        default:
+                            return contract.companyName.toLowerCase().includes(searchTerm);
+                    }
+                });
+            }
+            
+            // 계약구분 필터
+            const division = document.getElementById('divisionFilter').value;
+            if (division) {
+                filtered = filtered.filter(contract => contract.contractDivision === division);
+            }
+            
+            // 상태 필터
+            const status = document.getElementById('statusFilter').value;
+            if (status) {
+                filtered = filtered.filter(contract => contract.contractStatus === status);
+            }
+            
+            // 날짜 필터
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            if (startDate) {
+                filtered = filtered.filter(contract => contract.contractStartDate >= startDate);
+            }
+            if (endDate) {
+                filtered = filtered.filter(contract => contract.contractEndDate <= endDate);
+            }
+            
+            // 국가 필터
+            const country = document.getElementById('countryFilter').value;
+            if (country) {
+                filtered = filtered.filter(contract => (contract.country || '한국') === country);
+            }
+            
+            // 영업담당자 필터
+            const salesManager = document.getElementById('salesManagerFilter').value;
+            if (salesManager) {
+                filtered = filtered.filter(contract => contract.salesManager === salesManager);
+            }
+            
+            // 문서사용량 필터
+            const docUsageMin = document.getElementById('docUsageMin').value;
+            const docUsageMax = document.getElementById('docUsageMax').value;
+            if (docUsageMin || docUsageMax) {
+                filtered = filtered.filter(contract => {
+                    const usedContracts = contract.totalContracts - contract.remainingContracts;
+                    const docUsagePercent = contract.totalContracts > 0 ? Math.round((usedContracts / contract.totalContracts) * 100) : 0;
+                    if (docUsageMin && docUsagePercent < parseInt(docUsageMin)) return false;
+                    if (docUsageMax && docUsagePercent > parseInt(docUsageMax)) return false;
+                    return true;
+                });
+            }
+            
+            // 크레딧사용량 필터
+            const creditUsageMin = document.getElementById('creditUsageMin').value;
+            const creditUsageMax = document.getElementById('creditUsageMax').value;
+            if (creditUsageMin || creditUsageMax) {
+                filtered = filtered.filter(contract => {
+                    const creditUsage = contract.creditUsage || 0;
+                    if (creditUsageMin && creditUsage < parseInt(creditUsageMin)) return false;
+                    if (creditUsageMax && creditUsage > parseInt(creditUsageMax)) return false;
+                    return true;
+                });
+            }
+            
+            return filtered;
+        }
+        
+        // 페이지네이션 렌더링
+        function renderPagination(totalItems) {
+            const totalPages = Math.ceil(totalItems / itemsPerPage);
+            const pagination = document.getElementById('pagination');
+            pagination.innerHTML = '';
+            
+            // 이전 버튼
+            const prevBtn = document.createElement('button');
+            prevBtn.className = 'page-btn';
+            prevBtn.textContent = '이전';
+            prevBtn.disabled = currentPage === 1;
+            prevBtn.onclick = () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    renderContracts();
+                }
+            };
+            pagination.appendChild(prevBtn);
+            
+            // 페이지 번호
+            for (let i = 1; i <= totalPages; i++) {
+                const pageBtn = document.createElement('button');
+                pageBtn.className = `page-btn ${i === currentPage ? 'active' : ''}`;
+                pageBtn.textContent = i;
+                pageBtn.onclick = () => {
+                    currentPage = i;
+                    renderContracts();
+                };
+                pagination.appendChild(pageBtn);
+            }
+            
+            // 다음 버튼
+            const nextBtn = document.createElement('button');
+            nextBtn.className = 'page-btn';
+            nextBtn.textContent = '다음';
+            nextBtn.disabled = currentPage === totalPages || totalPages === 0;
+            nextBtn.onclick = () => {
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    renderContracts();
+                }
+            };
+            pagination.appendChild(nextBtn);
+        }
+        
+        // 회사 선택 업데이트
+        function updateCompanySelect() {
+            const select = document.getElementById('companyId');
+            select.innerHTML = '<option value="">선택하세요</option>';
+            
+            companies.forEach(company => {
+                const option = document.createElement('option');
+                option.value = company.id;
+                option.textContent = company.name;
+                select.appendChild(option);
+            });
+        }
+        
+        // 검색
+        function searchContracts() {
+            currentPage = 1;
+            renderContracts();
+        }
+        
+        // 필터 초기화
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('searchFilter').value = 'companyName';
+            document.getElementById('divisionFilter').value = '';
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('startDate').value = '';
+            document.getElementById('endDate').value = '';
+            document.getElementById('countryFilter').value = '';
+            document.getElementById('salesManagerFilter').value = '';
+            document.getElementById('docUsageMin').value = '';
+            document.getElementById('docUsageMax').value = '';
+            document.getElementById('creditUsageMin').value = '';
+            document.getElementById('creditUsageMax').value = '';
+            currentPage = 1;
+            renderContracts();
+        }
+        
+        // 샘플 데이터 강제 로드 (prepaid-enterprise 요금제 회사들만)
+        function loadSampleData() {
+            contracts = [
+                {
+                    id: 1,
+                    contractNumber: 'CNT-2024-001',
+                    contractName: 'Prepaid-Enterprise 서비스 계약',
+                    contractDivision: '신규',
+                    contractStatus: '분할 납부',
+                    country: '한국',
+                    salesManager: '김영희',
+                    companyId: 1,
+                    companyName: '삼성전자',
+                    groupName: '삼성그룹',
+                    contractStartDate: '2024-01-15',
+                    contractEndDate: '2024-12-31',
+                    totalContracts: 10,
+                    remainingContracts: 7,  // 3건 사용 = 30%
+                    documentUsage: 30,  // 자동 계산됨
+                    contractCredit: 1000,
+                    remainingCredit: 700,
+                    creditUsage: 30,
+                    contractorName: '김철수',
+                    contractorEmail: 'kim.cs@samsung.com',
+                    amount: 150000000,
+                    vatType: '별도',
+                    contractContent: 'Prepaid-Enterprise 요금제 연간 계약\n- 무제한 사용자\n- 프리미엄 지원\n- 전용 서버 제공',
+                    paymentTerms: '분기별 분할 납부',
+                    files: [],
+                    notes: '',
+                    relatedCompanies: ['삼성전자', '삼성물산']  // 그룹 내 관련 회사들
+                },
+                {
+                    id: 2,
+                    contractNumber: 'CNT-2024-002',
+                    contractName: 'Prepaid-Enterprise 서비스 계약',
+                    contractDivision: '갱신',
+                    contractStatus: '계약완료',
+                    country: '한국',
+                    salesManager: '박민수',
+                    companyId: 2,
+                    companyName: 'LG전자',
+                    groupName: 'LG그룹',
+                    contractStartDate: '2024-06-14',
+                    contractEndDate: '2025-06-13',
+                    totalContracts: 12,
+                    remainingContracts: 10,  // 2건 사용 = 17%
+                    documentUsage: 17,  // 자동 계산됨
+                    contractCredit: 500,
+                    remainingCredit: 415,
+                    creditUsage: 17,
+                    contractorName: '이영희',
+                    contractorEmail: 'lee.yh@lg.com',
+                    amount: 85000000,
+                    vatType: '별도',
+                    contractContent: 'Prepaid-Enterprise 요금제 연간 계약\n- 무제한 사용자\n- 프리미엄 지원\n- 전용 서버 제공',
+                    paymentTerms: '일시불',
+                    files: [],
+                    notes: '갱신 계약, 충전 건수: 2'
+                },
+                {
+                    id: 3,
+                    contractNumber: 'CNT-2024-003',
+                    contractName: 'Prepaid-Enterprise 서비스 계약',
+                    contractDivision: '신규',
+                    contractStatus: '계약완료',
+                    country: '한국',
+                    salesManager: '이정희',
+                    companyId: 7,
+                    companyName: '신세계',
+                    groupName: '신세계그룹',
+                    contractStartDate: '2024-03-01',
+                    contractEndDate: '2025-02-28',
+                    totalContracts: 5,
+                    remainingContracts: 5,  // 0건 사용 = 0%
+                    documentUsage: 0,  // 자동 계산됨
+                    contractCredit: 200,
+                    remainingCredit: 200,
+                    creditUsage: 0,
+                    contractorName: '박지민',
+                    contractorEmail: 'park.jm@shinsegae.com',
+                    amount: 30000000,
+                    vatType: '별도',
+                    contractContent: 'Prepaid-Enterprise 요금제 연간 계약',
+                    paymentTerms: '연간 선불',
+                    files: [],
+                    notes: ''
+                },
+                {
+                    id: 4,
+                    contractNumber: 'CNT-2024-001',  // 삼성전자와 동일
+                    contractName: 'Prepaid-Enterprise 서비스 계약',
+                    contractDivision: '신규',  // 삼성전자와 동일
+                    contractStatus: '분할 납부',  // 삼성전자와 동일
+                    country: '한국',
+                    salesManager: '김영희',  // 삼성전자와 동일
+                    companyId: 15,
+                    companyName: '삼성물산',
+                    groupName: '삼성그룹',
+                    contractStartDate: '2024-01-15',  // 삼성전자와 동일
+                    contractEndDate: '2024-12-31',  // 삼성전자와 동일
+                    totalContracts: 10,  // 삼성전자와 동일
+                    remainingContracts: 7,  // 삼성전자와 동일
+                    documentUsage: 30,  // 삼성전자와 동일
+                    contractCredit: 1000,  // 삼성전자와 동일
+                    remainingCredit: 700,  // 삼성전자와 동일
+                    creditUsage: 30,  // 삼성전자와 동일
+                    contractorName: '김철수',  // 삼성전자와 동일
+                    contractorEmail: 'kim.cs@samsung.com',  // 삼성전자와 동일
+                    amount: 150000000,  // 삼성전자와 동일
+                    vatType: '별도',
+                    contractContent: 'Prepaid-Enterprise 요금제 연간 계약\n- 무제한 사용자\n- 프리미엄 지원\n- 전용 서버 제공',
+                    paymentTerms: '분기별 분할 납부',
+                    files: [],
+                    notes: '',
+                    relatedCompanies: ['삼성전자', '삼성물산']  // 그룹 내 관련 회사들
+                }
+            ];
+            saveContracts();
+        }
+        
+        // 회사 선택 시 그룹명 자동 업데이트
+        function updateGroupName() {
+            const companyId = document.getElementById('companyId').value;
+            const groupNameInput = document.getElementById('groupName');
+            
+            if (companyId) {
+                const company = companies.find(c => c.id === parseInt(companyId));
+                if (company) {
+                    // 샘플 그룹 데이터 (실제로는 회사그룹 데이터에서 가져와야 함)
+                    const groupMap = {
+                        '삼성전자': '삼성그룹',
+                        'LG전자': 'LG그룹',
+                        '현대자동차': '현대그룹',
+                        'SK텔레콤': 'SK그룹'
+                    };
+                    groupNameInput.value = groupMap[company.name] || '-';
+                }
+            } else {
+                groupNameInput.value = '';
+            }
+        }
+        
+        // 계약건수 변경 시 잔여건수 자동 업데이트
+        function updateRemainingContracts() {
+            const totalContracts = document.getElementById('totalContracts').value;
+            const remainingContracts = document.getElementById('remainingContracts');
+            
+            if (!editingId) {
+                // 신규 등록 시 잔여건수를 총 건수와 동일하게 설정
+                remainingContracts.value = totalContracts;
+            }
+        }
+        
+        // 계약 크레디트 변경 시 잔여 크레디트 자동 업데이트
+        function updateRemainingCredit() {
+            const contractCredit = document.getElementById('contractCredit').value;
+            const creditUsage = document.getElementById('creditUsage').value || 0;
+            const remainingCredit = document.getElementById('remainingCredit');
+            
+            if (!editingId) {
+                // 신규 등록 시 잔여 크레디트 계산
+                const used = Math.floor(contractCredit * (creditUsage / 100));
+                remainingCredit.value = contractCredit - used;
+            }
+        }
+        
+        // 모달 열기 (추가)
+        function openAddModal() {
+            editingId = null;
+            selectedFiles = [];
+            document.getElementById('modalTitle').textContent = '계약 등록';
+            document.getElementById('contractForm').reset();
+            document.getElementById('contractNumber').value = generateContractNumber();
+            document.getElementById('fileList').innerHTML = '';
+            document.getElementById('contractModal').classList.add('active');
+        }
+        
+        // 특정 회사에 대한 계약 등록 모달 열기
+        function openAddModalForCompany(companyId, companyName) {
+            openAddModal();
+            document.getElementById('companyId').value = companyId;
+            updateGroupName();
+            // 기본값 설정
+            document.getElementById('contractDivision').value = '신규';
+        }
+        
+        // 계약번호 생성
+        function generateContractNumber() {
+            const year = new Date().getFullYear();
+            const count = contracts.filter(c => c.contractNumber.includes(year)).length + 1;
+            return `CNT-${year}-${String(count).padStart(3, '0')}`;
+        }
+        
+        // 모달 닫기
+        function closeModal() {
+            document.getElementById('contractModal').classList.remove('active');
+            document.getElementById('contractForm').reset();
+            selectedFiles = [];
+            editingId = null;
+        }
+        
+        // 계약 저장
+        function saveContract() {
+            const companyId = document.getElementById('companyId').value;
+            const company = companies.find(c => c.id === parseInt(companyId));
+            
+            const contract = {
+                contractNumber: document.getElementById('contractNumber').value,
+                contractName: document.getElementById('contractName').value,
+                contractDivision: document.getElementById('contractDivision').value,
+                contractStatus: document.getElementById('contractStatus').value,
+                country: document.getElementById('country').value,
+                salesManager: document.getElementById('salesManager').value,
+                companyId: parseInt(companyId),
+                companyName: company ? company.name : '',
+                groupName: document.getElementById('groupName').value || '-',
+                contractStartDate: document.getElementById('contractStartDate').value,
+                contractEndDate: document.getElementById('contractEndDate').value,
+                totalContracts: parseInt(document.getElementById('totalContracts').value),
+                remainingContracts: parseInt(document.getElementById('remainingContracts').value),
+                documentUsage: parseInt(document.getElementById('documentUsage').value),
+                contractCredit: parseInt(document.getElementById('contractCredit').value),
+                remainingCredit: parseInt(document.getElementById('remainingCredit').value),
+                creditUsage: parseInt(document.getElementById('creditUsage').value),
+                contractorName: document.getElementById('contractorName').value,
+                contractorEmail: document.getElementById('contractorEmail').value,
+                amount: parseInt(document.getElementById('amount').value),
+                vatType: document.getElementById('vatType').value,
+                contractContent: document.getElementById('contractContent').value,
+                paymentTerms: document.getElementById('paymentTerms').value,
+                files: selectedFiles,
+                notes: document.getElementById('notes').value
+            };
+            
+            // 유효성 검사
+            if (!contract.contractNumber || !contract.contractName || !contract.contractDivision || 
+                !contract.contractStatus || !contract.salesManager || !contract.companyId || 
+                !contract.country || !contract.contractorName || !contract.contractorEmail ||
+                !contract.amount || !contract.contractStartDate || !contract.contractEndDate ||
+                contract.totalContracts < 1 || contract.remainingContracts < 0 || 
+                contract.documentUsage < 0 || contract.documentUsage > 100 ||
+                contract.creditUsage < 0 || contract.creditUsage > 100 ||
+                contract.contractCredit < 0 || contract.remainingCredit < 0) {
+                alert('필수 항목을 올바르게 입력해주세요.');
+                return;
+            }
+            
+            if (editingId) {
+                // 수정
+                const index = contracts.findIndex(c => c.id === editingId);
+                contracts[index] = { ...contract, id: editingId };
+            } else {
+                // 추가
+                contract.id = contracts.length ? Math.max(...contracts.map(c => c.id)) + 1 : 1;
+                contracts.push(contract);
+            }
+            
+            saveContracts();
+            renderContracts();
+            closeModal();
+        }
+        
+        // 계약 보기
+        function viewContract(id) {
+            const contract = contracts.find(c => c.id === id);
+            if (!contract) return;
+            
+            const modalBody = document.getElementById('viewModalBody');
+            
+            modalBody.innerHTML = `
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" style="color: #6c757d; font-size: 12px;">계약번호</label>
+                            <div style="font-size: 18px; font-weight: bold; color: #2c3e50;">${contract.contractNumber}</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" style="color: #6c757d; font-size: 12px;">계약구분</label>
+                            <div>
+                                <span class="contract-type-badge type-${contract.contractDivision === '신규' ? '구매' : '판매'}" style="font-size: 14px;">
+                                    ${contract.contractDivision}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" style="font-weight: 600; color: #495057;">계약명</label>
+                    <div style="padding: 10px; background: #fff; border: 1px solid #dee2e6; border-radius: 4px;">
+                        <strong style="color: #2c3e50; font-size: 16px;">${contract.contractName}</strong>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" style="font-weight: 600; color: #495057;">회사명</label>
+                        <div style="padding: 10px; background: #e3f2fd; border-radius: 4px;">
+                            ${contract.relatedCompanies && contract.relatedCompanies.length > 1 ? 
+                                contract.relatedCompanies.map((company, idx) => {
+                                    const companyData = idx === 0 ? 
+                                        {id: 1, name: '삼성전자'} : 
+                                        {id: 15, name: '삼성물산'};
+                                    return `<a href="#" onclick="viewCompanyDetail(${companyData.id}, '${companyData.name}'); return false;" 
+                                           style="color: #1565c0; text-decoration: none; font-weight: bold; font-size: 16px;"
+                                           onmouseover="this.style.textDecoration='underline'"
+                                           onmouseout="this.style.textDecoration='none'">
+                                            ${company}
+                                        </a>`;
+                                }).join(', ') : 
+                                `<a href="#" onclick="viewCompanyDetail(${contract.companyId}, '${contract.companyName}'); return false;" 
+                                   style="color: #1565c0; text-decoration: none; font-weight: bold; font-size: 16px;"
+                                   onmouseover="this.style.textDecoration='underline'"
+                                   onmouseout="this.style.textDecoration='none'">
+                                    ${contract.companyName}
+                                </a>`
+                            }
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" style="font-weight: 600; color: #495057;">그룹명</label>
+                        <div style="padding: 10px; background: #fff; border: 1px solid #dee2e6; border-radius: 4px;">
+                            ${contract.groupName && contract.groupName !== '-' ? 
+                                `<a href="#" onclick="viewGroupDetail('${contract.groupName}'); return false;" 
+                                   style="color: #1565c0; text-decoration: none; font-weight: 600;"
+                                   onmouseover="this.style.textDecoration='underline'"
+                                   onmouseout="this.style.textDecoration='none'">
+                                    ${contract.groupName}
+                                </a>` : '-'}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" style="font-weight: 600; color: #495057;">계약자 정보</label>
+                        <div style="padding: 10px; background: #f0f8ff; border: 1px solid #b0d4ff; border-radius: 4px;">
+                            <div style="margin-bottom: 5px;">
+                                <strong>이름:</strong> ${contract.contractorName || '-'}
+                            </div>
+                            <div>
+                                <strong>이메일:</strong> ${contract.contractorEmail || '-'}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" style="font-weight: 600; color: #495057;">국가</label>
+                        <div style="padding: 10px; background: #fff; border: 1px solid #dee2e6; border-radius: 4px;">
+                            🌍 ${contract.country || '한국'}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" style="font-weight: 600; color: #495057;">영업담당자</label>
+                        <div style="padding: 10px; background: #fff; border: 1px solid #dee2e6; border-radius: 4px;">
+                            ${contract.salesManager}
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" style="font-weight: 600; color: #495057;">계약상태</label>
+                        <div style="padding: 10px;">
+                            <span class="status-badge status-${contract.contractStatus === '계약완료' ? '완료' : '진행중'}" style="font-size: 14px;">
+                                ${contract.contractStatus}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" style="font-weight: 600; color: #495057;">계약기간</label>
+                        <div style="padding: 10px; background: #fff; border: 1px solid #dee2e6; border-radius: 4px;">
+                            📅 ${contract.contractStartDate} ~ ${contract.contractEndDate}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" style="font-weight: 600; color: #495057;">계약건수</label>
+                        <div style="padding: 10px; background: #e8f5e9; border-radius: 4px;">
+                            <strong style="font-size: 16px; color: #2e7d32;">${contract.totalContracts}</strong>건
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" style="font-weight: 600; color: #495057;">잔여건수</label>
+                        <div style="padding: 10px; background: ${contract.remainingContracts > 0 ? '#e3f2fd' : '#f5f5f5'}; border-radius: 4px;">
+                            <strong style="font-size: 16px; color: ${contract.remainingContracts > 0 ? '#1976d2' : '#757575'};">${contract.remainingContracts}</strong>건
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" style="font-weight: 600; color: #495057;">문서 사용량</label>
+                    <div style="padding: 10px; background: #fff; border: 1px solid #dee2e6; border-radius: 4px;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="flex: 1; background: #e9ecef; border-radius: 4px; height: 24px; position: relative; overflow: hidden;">
+                                <div style="background: ${contract.documentUsage >= 70 ? '#dc3545' : contract.documentUsage >= 50 ? '#ffc107' : '#28a745'}; width: ${contract.documentUsage}%; height: 100%; transition: width 0.3s;"></div>
+                            </div>
+                            <span style="font-size: 16px; font-weight: bold; color: ${contract.documentUsage >= 70 ? '#dc3545' : contract.documentUsage >= 50 ? '#ffc107' : '#28a745'};">
+                                ${contract.documentUsage}%
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" style="font-weight: 600; color: #495057;">계약 크레디트</label>
+                        <div style="padding: 10px; background: #e1f5fe; border-radius: 4px;">
+                            <strong style="font-size: 16px; color: #0277bd;">${contract.contractCredit || 0}</strong> 크레디트
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" style="font-weight: 600; color: #495057;">잔여 크레디트</label>
+                        <div style="padding: 10px; background: ${(contract.remainingCredit || 0) > 0 ? '#e8f5e9' : '#f5f5f5'}; border-radius: 4px;">
+                            <strong style="font-size: 16px; color: ${(contract.remainingCredit || 0) > 0 ? '#2e7d32' : '#757575'};">${contract.remainingCredit || 0}</strong> 크레디트
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" style="font-weight: 600; color: #495057;">크레디트 사용량</label>
+                    <div style="padding: 10px; background: #fff; border: 1px solid #dee2e6; border-radius: 4px;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="flex: 1; background: #e9ecef; border-radius: 4px; height: 24px; position: relative; overflow: hidden;">
+                                <div style="background: ${(contract.creditUsage || 0) >= 70 ? '#dc3545' : (contract.creditUsage || 0) >= 50 ? '#ffc107' : '#28a745'}; width: ${contract.creditUsage || 0}%; height: 100%; transition: width 0.3s;"></div>
+                            </div>
+                            <span style="font-size: 16px; font-weight: bold; color: ${(contract.creditUsage || 0) >= 70 ? '#dc3545' : (contract.creditUsage || 0) >= 50 ? '#ffc107' : '#28a745'};">
+                                ${contract.creditUsage || 0}%
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" style="font-weight: 600; color: #495057;">계약금액</label>
+                        <div style="padding: 10px; background: #d4edda; border-radius: 4px;">
+                            <span class="amount" style="font-size: 18px; color: #155724;">
+                                💰 ${formatAmount(contract.amount)}원
+                            </span>
+                            <span style="font-size: 12px; color: #155724;">(부가세 ${contract.vatType})</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" style="font-weight: 600; color: #495057;">결제조건</label>
+                        <div style="padding: 10px; background: #fff3cd; border-radius: 4px; color: #856404;">
+                            💳 ${contract.paymentTerms || '-'}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" style="font-weight: 600; color: #495057;">계약내용</label>
+                    <div style="padding: 15px; background: #f8f9fa; border-radius: 4px; white-space: pre-line;">
+                        ${contract.contractContent || '-'}
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" style="font-weight: 600; color: #495057;">결제조건</label>
+                    <div style="padding: 10px; background: #fff3cd; border-radius: 4px; color: #856404;">
+                        💳 ${contract.paymentTerms || '-'}
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" style="font-weight: 600; color: #495057;">첨부파일</label>
+                    <div style="padding: 10px; background: #fff; border: 1px solid #dee2e6; border-radius: 4px;">
+                        📎 ${contract.files && contract.files.length > 0 ? 
+                        contract.files.map(f => f.name).join(', ') : '없음'}
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" style="font-weight: 600; color: #495057;">비고</label>
+                    <div style="padding: 10px; background: #fff; border: 1px solid #dee2e6; border-radius: 4px; font-style: italic; color: #6c757d;">
+                        ${contract.notes || '-'}
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('viewModal').classList.add('active');
+        }
+        
+        // 보기 모달 닫기
+        function closeViewModal() {
+            document.getElementById('viewModal').classList.remove('active');
+        }
+        
+        // 계약 수정
+        function editContract(id) {
+            const contract = contracts.find(c => c.id === id);
+            if (!contract) return;
+            
+            editingId = id;
+            selectedFiles = contract.files || [];
+            
+            document.getElementById('modalTitle').textContent = '계약 수정';
+            document.getElementById('contractNumber').value = contract.contractNumber;
+            document.getElementById('contractName').value = contract.contractName;
+            document.getElementById('contractDivision').value = contract.contractDivision;
+            document.getElementById('contractStatus').value = contract.contractStatus;
+            document.getElementById('country').value = contract.country || '한국';
+            document.getElementById('salesManager').value = contract.salesManager;
+            document.getElementById('companyId').value = contract.companyId;
+            document.getElementById('groupName').value = contract.groupName || '-';
+            document.getElementById('contractorName').value = contract.contractorName || '';
+            document.getElementById('contractorEmail').value = contract.contractorEmail || '';
+            document.getElementById('contractStartDate').value = contract.contractStartDate;
+            document.getElementById('contractEndDate').value = contract.contractEndDate;
+            document.getElementById('totalContracts').value = contract.totalContracts;
+            document.getElementById('remainingContracts').value = contract.remainingContracts;
+            document.getElementById('documentUsage').value = contract.documentUsage;
+            document.getElementById('contractCredit').value = contract.contractCredit || 0;
+            document.getElementById('remainingCredit').value = contract.remainingCredit || 0;
+            document.getElementById('creditUsage').value = contract.creditUsage || 0;
+            document.getElementById('amount').value = contract.amount;
+            document.getElementById('vatType').value = contract.vatType;
+            document.getElementById('contractContent').value = contract.contractContent || '';
+            document.getElementById('paymentTerms').value = contract.paymentTerms || '';
+            document.getElementById('notes').value = contract.notes || '';
+            
+            updateFileList();
+            document.getElementById('contractModal').classList.add('active');
+        }
+        
+        // 계약 삭제
+        function deleteContract(id) {
+            if (confirm('정말 삭제하시겠습니까?')) {
+                contracts = contracts.filter(c => c.id !== id);
+                saveContracts();
+                renderContracts();
+            }
+        }
+        
+        // 파일 선택 처리
+        function handleFileSelect(event) {
+            const files = Array.from(event.target.files);
+            files.forEach(file => {
+                selectedFiles.push({
+                    name: file.name,
+                    size: file.size,
+                    type: file.type
+                });
+            });
+            updateFileList();
+        }
+        
+        // 파일 목록 업데이트
+        function updateFileList() {
+            const fileList = document.getElementById('fileList');
+            fileList.innerHTML = '';
+            
+            selectedFiles.forEach((file, index) => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                fileItem.innerHTML = `
+                    <span>${file.name}</span>
+                    <span class="remove" onclick="removeFile(${index})">&times;</span>
+                `;
+                fileList.appendChild(fileItem);
+            });
+        }
+        
+        // 파일 제거
+        function removeFile(index) {
+            selectedFiles.splice(index, 1);
+            updateFileList();
+        }
+        
+        // 엑셀 다운로드
+        function exportContracts() {
+            alert('엑셀 다운로드 기능은 실제 환경에서 구현됩니다.');
+        }
+        
+        // 회사 상세보기 팝업 열기
+        function viewCompanyDetail(companyId, companyName) {
+            // localStorage에 회사 ID 저장
+            localStorage.setItem('viewCompanyId', companyId);
+            localStorage.setItem('viewCompanyName', companyName);
+            localStorage.setItem('viewCompanyMode', 'detail');
+            
+            // 회사관리 페이지로 이동 (새 탭에서 열기)
+            window.open('company.html', '_blank');
+        }
+        
+        // 그룹 상세보기 팝업 열기
+        function viewGroupDetail(groupName) {
+            // localStorage에 그룹명 저장
+            localStorage.setItem('viewGroupName', groupName);
+            localStorage.setItem('viewGroupMode', 'detail');
+            
+            // 회사그룹관리 페이지로 이동 (새 탭에서 열기)
+            window.open('company-group.html', '_blank');
+        }
+        
+        // 상세보기에서 수정 버튼 클릭
+        function editContractFromView(contractId) {
+            closeViewModal();
+            editContract(contractId);
+        }
+        
+        // Enter 키로 검색
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchContracts();
+            }
+        });
+        
+        // 필터 변경 시 자동 검색
+        document.addEventListener('DOMContentLoaded', function() {
+            // 모든 필터에 change 이벤트 리스너 추가
+            const filterElements = [
+                'divisionFilter', 'statusFilter', 'countryFilter', 'salesManagerFilter',
+                'startDate', 'endDate', 'docUsageMin', 'docUsageMax', 
+                'creditUsageMin', 'creditUsageMax'
+            ];
+            
+            filterElements.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('change', function() {
+                        currentPage = 1;
+                        renderContracts();
+                    });
+                }
+            });
+            
+            // 문서사용량과 크레디트사용량 입력 필드에 입력 제한 추가
+            ['docUsageMin', 'docUsageMax', 'creditUsageMin', 'creditUsageMax'].forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('input', function() {
+                        if (this.value < 0) this.value = 0;
+                        if (this.value > 100) this.value = 100;
+                    });
+                }
+            });
+        });
+    
+        // Toggle menu function
+        function toggleMenu(header) {
+            const menuGroup = header.parentElement;
+            const wasExpanded = menuGroup.classList.contains('expanded');
+            
+            // Close all other menus
+            document.querySelectorAll('.menu-group').forEach(group => {
+                group.classList.remove('expanded');
+                group.querySelector('.menu-header').classList.remove('active');
+            });
+            
+            // Toggle current menu
+            if (!wasExpanded) {
+                menuGroup.classList.add('expanded');
+                header.classList.add('active');
+            }
+        }
+        
+        // Auto-expand menu based on current page
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentPath = window.location.pathname.split('/').pop();
+            const activeLink = document.querySelector(`a[href="${currentPath}"]`);
+            
+            if (activeLink) {
+                activeLink.classList.add('active');
+                const menuGroup = activeLink.closest('.menu-group');
+                if (menuGroup) {
+                    menuGroup.classList.add('expanded');
+                    menuGroup.querySelector('.menu-header').classList.add('active');
+                }
+            }
+        });
+    </script>
+
+    <!-- CRM Unified JS -->
+    <script src="crm_assets/js/common.js"></script>
+    <script>window.CRM && window.CRM.initSidebar && window.CRM.initSidebar();</script>
+    
+</body>
+</html>
